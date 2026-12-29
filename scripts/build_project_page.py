@@ -63,6 +63,7 @@ def main():
     image = base64.b64encode((ROOT / "short_paper" / "figures" / "transport.png").read_bytes()).decode()
     parts = {"/*STYLE*/": (SRC / "style.css").read_text(), "/*CORE*/": (SRC / "core.js").read_text(), "/*DEMO*/": (SRC / "demo.js").read_text(),
              "/*DATA*/": json.dumps(demo_data(), separators=(",", ":")), "/*RESULTS*/": json.dumps(result_data(), separators=(",", ":")),
+             "/*SHOTS*/": (DATA / "stage6" / "demo_shots.json").read_text(), "/*MEASURED*/": (SRC / "measured.js").read_text(),
              "@TRANSPORT@": f"data:image/png;base64,{image}"}
     for mark, text in parts.items():
         assert page.count(mark) == 1, mark

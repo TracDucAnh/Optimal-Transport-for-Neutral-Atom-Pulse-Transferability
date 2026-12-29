@@ -138,9 +138,31 @@
   </ul>
 </section>
 
-<section class="band tint" id="measured"><h2>In measured data, slower sweeps made the response more local</h2>
+<section class="band tint" id="measured"><h2>Measured data: the surroundings of an atom predict its excitation</h2>
+  <p class="text">Kim <i>et al.</i> ran the same sweep on many random fillings of a lattice of 11 × 18 sites, 6 µm apart, and read out every atom. Each shot is therefore a new array. Choose a shot and click an atom: we predict whether it ends up excited from the atoms around it, learned from other shots, and compare with a prediction from its degree alone.</p>
+  <div class="bar">
+    <fieldset><legend>Sweep time</legend><div class="seg" id="sweep"></div></fieldset>
+    <button id="nextshot" type="button">Another shot</button>
+    <fieldset><legend>Atoms in the surroundings, m</legend><div class="seg" id="msize"></div></fieldset>
+    <fieldset><legend>Show</legend><div class="seg" id="lview"></div></fieldset>
+  </div>
+  <div class="scroll"><svg id="lattice" viewBox="0 0 720 440" role="group" aria-label="One measured shot on the lattice" style="width:100%;min-width:640px;max-width:1000px;display:block;background:var(--bg);border-radius:6px"></svg></div>
+  <p class="text" id="atomnote" aria-live="polite"></p>
+  <p class="note">Filled circle: an atom. Small dot: an empty site. The darker the atom, the higher the predicted chance, also written in percent; in the measured view it is dark if it was read as excited. Orange lines: the neighbors that make up its surroundings (dashed: tied for the last place). “Excited” means the atom was gone in the second image, which includes losses by error. Every prediction also gets one correction per site and one per row, for detection errors and the laser strength.</p>
+  <p class="note" id="shotnote"></p>
   <div class="two"><div>
-    <p>Kim <i>et al.</i> released experiments in which every shot is a new random array under the same sweep. We asked how many atoms around an atom are needed to predict its excitation.</p>
+    <p>The surroundings predict better than the degree at all 18 sweep times of the data. The gain is a small part of the total uncertainty, about 5%: most of one readout is chance. One shot can therefore look either way.</p>
+    <p class="note">The 20 shots per sweep time are a random sample, with a fixed seed, of the shots locked away until the method was fixed. They were not picked by how well the prediction does.</p></div>
+  <figure><svg id="gain" viewBox="0 0 440 282" role="img" aria-label="Gain of the prediction against the number of atoms in the surroundings" style="width:100%"></svg><figcaption id="gainnote"></figcaption></figure></div>
+  <h3>Source, licence and thanks</h3>
+  <p class="text note">The measurements are the work of <b>Kangheun Kim, Minhyuk Kim, Juyoung Park, Andrew Byun and Jaewook Ahn</b>. Dataset: figshare, <a href="https://doi.org/10.6084/m9.figshare.23828004.v1">doi:10.6084/m9.figshare.23828004.v1</a> (2023). Description: “Quantum computing dataset of maximum independent set problem on king lattice of over hundred Rydberg atoms”, <a href="https://doi.org/10.1038/s41597-024-02926-9">Scientific Data 11, 111 (2024)</a>.</p>
+  <p class="text note">Licence: the article is published under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The figshare record of the dataset states no licence (checked in December 2026), so all rights to the data remain with its authors. This page shows 60 of their shots, reduced to filled and excited sites, with our predictions added; please obtain the data from figshare.</p>
+  <p class="text note">We thank the authors for making their data public. This project is independent of them, and they have not reviewed or endorsed it.</p>
+</section>
+
+<section class="band" id="reachsec"><h2>Slower sweeps made the response more local</h2>
+  <div class="two"><div>
+    <p>In the same data we asked how many atoms around an atom are needed to predict its excitation.</p>
     <p>Correlations are known to spread further in slower sweeps, so we expected this number to grow. It fell from 5.4 at 0.5 µs to 3.9 at 5 µs, while the share of excited atoms hardly changed from 1.5 µs on.</p>
     <p>A weaker signal does not explain it: fast sweeps weakened at random to the same level still need 5.0 to 5.2 atoms. Our hypothesis is that noise during a slow sweep erases the influence of distant atoms first. Repeating the same arrays at several sweep times would test it.</p></div>
   <figure><svg id="reach" height="300" role="img" aria-label="Atoms needed for 90 percent of the information, against sweep time"></svg><figcaption>Atoms needed for 90% of the information, with 95% intervals. Open: fast sweeps with outcomes replaced at random.</figcaption></figure></div>
@@ -159,7 +181,9 @@
 </main>
 <script id="data" type="application/json">/*DATA*/</script>
 <script id="figures" type="application/json">/*RESULTS*/</script>
+<script id="shots" type="application/json">/*SHOTS*/</script>
 <script>/*CORE*/</script>
 <script>/*DEMO*/</script>
+<script>/*MEASURED*/</script>
 </body>
 </html>

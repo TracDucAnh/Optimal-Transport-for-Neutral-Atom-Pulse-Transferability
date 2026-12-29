@@ -82,4 +82,13 @@ python validation/physics.py && python validation/evaluation.py && python valida
 - `data/fresh/runs/`: the same for the further targets.
 - `short_paper/results/README.md` explains the results folder.
 
-The measured data of Kim et al. (Scientific Data 11, 111, 2024) are not included. `fetch_stage6.py` downloads them from the original source.
+## Measured data and acknowledgment
+
+The measurements used here are the work of Kangheun Kim, Minhyuk Kim, Juyoung Park, Andrew Byun, and Jaewook Ahn:
+
+- Dataset: figshare, [doi:10.6084/m9.figshare.23828004.v1](https://doi.org/10.6084/m9.figshare.23828004.v1) (2023).
+- Description: "Quantum computing dataset of maximum independent set problem on king lattice of over hundred Rydberg atoms", [Scientific Data 11, 111 (2024)](https://doi.org/10.1038/s41597-024-02926-9).
+
+Licence: the article is published under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The figshare record of the dataset states no licence (checked in December 2026), so all rights to the data remain with its authors. The full data are not included: `fetch_stage6.py` downloads them from figshare. This repository holds values derived from them, and `data/stage6/demo_shots.json`, a sample of 60 shots (filled and excited sites, with our predictions) shown on the project page and written by `demo_stage6.py`.
+
+We thank the authors for making their data public. This project is independent of them, and they have not reviewed or endorsed it.
