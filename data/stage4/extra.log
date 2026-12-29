@@ -1,0 +1,16 @@
+1 pi done, 3.9 min
+2 pi done, 13.2 min
+source_1pi {'sources with a second pulse': 75, 'decision changes': 0.096}
+noise_1pi {'targets': 32, 'decision changes': 0.023, 'reusable without noise': 0.558, 'reusable': 0.576, 'D0': [0.804, 0.755, 0.85, 0.812], 'two_numbers': [0.789, 0.717, 0.85, 0.794]}
+pieces_1pi_12 {'same decision': 0.986, 'mean error of the loss': 0.002}
+pieces_1pi_14 {'same decision': 0.954, 'mean error of the loss': 0.007}
+size_1pi_16 {'pairs': 3400, 'reusable': 0.521, 'decision differs with 12-atom pieces': 0.013, 'D0': [0.817, 0.766, 0.858], 'mean_degree': [0.764, 0.7, 0.832], 'nn_distance': [0.755, 0.701, 0.814], 'two_numbers': [0.806, 0.747, 0.875]}
+size_1pi_32 {'pairs': 3400, 'reusable': 0.589, 'decision differs with 12-atom pieces': 0.04, 'D0': [0.786, 0.737, 0.829], 'mean_degree': [0.711, 0.628, 0.792], 'nn_distance': [0.722, 0.661, 0.779], 'two_numbers': [0.785, 0.72, 0.839]}
+size_1pi_64 {'pairs': 3400, 'reusable': 0.445, 'decision differs with 12-atom pieces': 0.09, 'D0': [0.801, 0.74, 0.844], 'mean_degree': [0.833, 0.765, 0.885], 'nn_distance': [0.674, 0.617, 0.738], 'two_numbers': [0.833, 0.776, 0.884]}
+source_2pi {'sources with a second pulse': 56, 'decision changes': 0.196}
+noise_2pi {'targets': 32, 'decision changes': 0.034, 'reusable without noise': 0.473, 'reusable': 0.498, 'D0': [0.671, 0.614, 0.725, 0.672], 'two_numbers': [0.682, 0.624, 0.737, 0.676]}
+pieces_2pi_12 {'same decision': 0.888, 'mean error of the loss': 0.016}
+pieces_2pi_14 {'same decision': 0.835, 'mean error of the loss': 0.034}
+size_2pi_16 {'pairs': 3400, 'reusable': 0.414, 'decision differs with 12-atom pieces': 0.068, 'D0': [0.675, 0.609, 0.74], 'mean_degree': [0.673, 0.594, 0.75], 'nn_distance': [0.622, 0.568, 0.677], 'two_numbers': [0.681, 0.613, 0.756]}
+size_2pi_32 {'pairs': 3400, 'reusable': 0.311, 'decision differs with 12-atom pieces': 0.131, 'D0': [0.664, 0.593, 0.721], 'mean_degree': [0.669, 0.604, 0.733], 'nn_distance': [0.595, 0.543, 0.651], 'two_numbers': [0.679, 0.619, 0.734]}
+size_2pi_64 {'pairs': 3400, 'reusable': 0.265, 'decision differs with 12-atom pieces': 0.153, 'D0': [0.704, 0.635, 0.759], 'mean_degree': [0.741, 0.673, 0.8], 'nn_distance': [0.587, 0.533, 0.642], 'two_numbers': [0.719, 0.66, 0.777]}

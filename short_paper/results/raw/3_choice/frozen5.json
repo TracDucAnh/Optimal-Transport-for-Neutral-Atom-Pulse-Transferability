@@ -1,0 +1,38 @@
+{
+ "1": [
+  "ring-030",
+  "random-006",
+  "triangular-001",
+  "ladder-035",
+  "kagome-077",
+  "triangles-048",
+  "random-000",
+  "ladder-010",
+  "sparse_random-072",
+  "square-117"
+ ],
+ "2": [
+  "random-092",
+  "random_filling-007",
+  "honeycomb-097",
+  "random-006",
+  "ladder-107",
+  "triangular_ladder-095",
+  "random-000",
+  "square-117",
+  "displaced_lattice-000",
+  "sparse_lattice-082"
+ ],
+ "3": [
+  "random_filling-037",
+  "random-020",
+  "ladder-057",
+  "lieb-040",
+  "displaced_lattice-082",
+  "mixed_groups-040",
+  "kagome-070",
+  "displaced_lattice-026",
+  "random-071",
+  "square-117"
+ ]
+}

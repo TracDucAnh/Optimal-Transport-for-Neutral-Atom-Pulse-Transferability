@@ -1,0 +1,47 @@
+{
+ "made": "after the test; exploratory",
+ "1pi": {
+  "targets larger than m": 200,
+  "locality error % (median, 90th percentile)": [
+   2.7261106624219296,
+   12.637700021524541
+  ],
+  "shots for 1% standard error (median, 90th percentile)": [
+   211.0631589100094,
+   387.5631506857781
+  ]
+ },
+ "2pi": {
+  "targets larger than m": 200,
+  "locality error % (median, 90th percentile)": [
+   5.9061438798677095,
+   18.17405514262241
+  ],
+  "shots for 1% standard error (median, 90th percentile)": [
+   68.69556671808073,
+   178.17815595564088
+  ]
+ },
+ "3pi": {
+  "targets larger than m": 200,
+  "locality error % (median, 90th percentile)": [
+   4.850453916866323,
+   17.93226381592753
+  ],
+  "shots for 1% standard error (median, 90th percentile)": [
+   32.03458444915547,
+   110.29873005871607
+  ]
+ },
+ "time": {
+  "machine": "Apple M2",
+  "choice among 100, ms (median, max)": [
+   18.845042097382247,
+   45.33604206517339
+  ],
+  "one exact score at 2pi, ms, by atoms": {
+   "8": 0.07190420292317867,
+   "14": 8.09873539255932
+  }
+ }
+}

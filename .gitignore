@@ -1,0 +1,32 @@
+# Python, compiled C, system files
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.so
+.DS_Store
+
+# two run logs that name the cloud account; the other logs are part of the record
+data/stage2.log
+data/stage3/modal.log
+
+# measured data of Kim et al.: 475 MB, fetched by scripts/fetch_stage6.py
+data/stage6/raw/
+
+# the proposal and the paper are not published
+proposal/
+short_paper/*.tex
+short_paper/*.pdf
+short_paper/*.png
+short_paper/*.md
+short_paper/*.bib
+short_paper/*.cls
+short_paper/*.blg
+short_paper/*.synctex.gz
+scripts/check_short_paper.py
+
+# local only
+release/
+scripts/make_release.py
+CLAUDE.md
+.claude/

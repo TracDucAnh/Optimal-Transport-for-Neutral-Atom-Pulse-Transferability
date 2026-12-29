@@ -1,0 +1,61 @@
+set,duration,pulses tried,method,mean loss (%),targets served (%)
+test,1pi,1,Environments D_0,0.5583848882836404,100.0
+test,2pi,1,Environments D_0,2.5298786274341,89.0
+test,3pi,1,Environments D_0,3.2710004926277145,85.0
+further,1pi,1,Environments D_0,0.5280186376892405,99.25
+further,2pi,1,Environments D_0,1.9096215792378488,90.0
+further,3pi,1,Environments D_0,2.4262100893921783,86.25
+test,1pi,1,W_1 of degrees,1.0979865774010449,96.0
+test,2pi,1,W_1 of degrees,3.1364374607489602,84.0
+test,3pi,1,W_1 of degrees,3.429785118960578,80.0
+further,1pi,1,W_1 of degrees,1.2698389335937368,93.25
+further,2pi,1,W_1 of degrees,3.2252154350549693,80.25
+further,3pi,1,W_1 of degrees,4.10082504754536,77.25
+test,1pi,1,Two numbers,1.217750689970185,97.0
+test,2pi,1,Two numbers,3.156413901380838,79.0
+test,3pi,1,Two numbers,4.434015809528256,67.0
+further,1pi,1,Two numbers,1.3452452005603517,92.75
+further,2pi,1,Two numbers,4.0857232584147285,72.25
+further,3pi,1,Two numbers,5.099177008044116,65.5
+test,1pi,1,GW,3.7514163078688973,72.0
+test,2pi,1,GW,5.002047407674722,63.0
+test,3pi,1,GW,6.390812433286337,56.99999999999999
+further,1pi,1,GW,2.7179082784290842,79.25
+further,2pi,1,GW,4.267010629915611,71.0
+further,3pi,1,GW,4.539127731041044,69.0
+test,1pi,1,Generic pulse,3.022999459619785,83.0
+test,2pi,1,Generic pulse,2.7754136964532417,88.0
+test,3pi,1,Generic pulse,2.418183796821476,94.0
+further,1pi,1,Generic pulse,2.970117430901079,80.75
+further,2pi,1,Generic pulse,3.070546015955426,83.0
+further,3pi,1,Generic pulse,2.7878901242088263,83.75
+test,1pi,3,Environments D_0,0.2979217607791984,100.0
+test,2pi,3,Environments D_0,0.8961201972093815,99.0
+test,3pi,3,Environments D_0,1.3180360701499099,98.0
+further,1pi,3,Environments D_0,0.31127838240364936,99.75
+further,2pi,3,Environments D_0,0.8509202973897836,98.75
+further,3pi,3,Environments D_0,1.306394667300627,96.0
+test,1pi,3,W_1 of degrees,0.536410701018326,99.0
+test,2pi,3,W_1 of degrees,1.2525711984804628,97.0
+test,3pi,3,W_1 of degrees,1.6802752786235227,94.0
+further,1pi,3,W_1 of degrees,0.5287437460762936,99.75
+further,2pi,3,W_1 of degrees,1.2457817982106114,95.5
+further,3pi,3,W_1 of degrees,1.6739158463949517,93.0
+test,1pi,3,Two numbers,0.5056963459280809,99.0
+test,2pi,3,Two numbers,1.2956005864526636,98.0
+test,3pi,3,Two numbers,2.0795424034976793,89.0
+further,1pi,3,Two numbers,0.48918749208836526,98.75
+further,2pi,3,Two numbers,1.5464340756253843,93.25
+further,3pi,3,Two numbers,1.9089942408859868,89.5
+test,1pi,3,GW,1.9093623143045504,88.0
+test,2pi,3,GW,2.2652493392236734,89.0
+test,3pi,3,GW,2.828661481995942,82.0
+further,1pi,3,GW,1.6105046556954268,89.75
+further,2pi,3,GW,1.88474756300991,91.75
+further,3pi,3,GW,2.0839849600327947,89.75
+test,1pi,3,Fixed list,1.1718918708361308,100.0
+test,2pi,3,Fixed list,1.713786437810898,95.0
+test,3pi,3,Fixed list,1.6348547545881271,97.0
+further,1pi,3,Fixed list,1.3377213382276918,97.0
+further,2pi,3,Fixed list,2.0013337917396745,93.25
+further,3pi,3,Fixed list,1.9707085877386814,92.0

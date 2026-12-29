@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Choosing stored pulses</title>
+<meta name="claude:search" content="Project page of a paper on neutral-atom arrays, with an interactive 3D demo. A visitor draws a test array, retrieves the three nearest stored arrays by optimal transport or a simpler rule, and sees the pulse, the Hamiltonian, the transport plan and the matched local structures, all computed in the browser.">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header class="band top">
+  <h1>Choosing Stored Pulses for New Neutral-Atom Arrays by Optimal Transport</h1>
+  <p class="lead">Goal: find a good pulse for a new array of atoms in a library of pulses, each optimized for one specific array, instead of optimizing again. The local structure around the atoms indicates which pulse to reuse.</p>
+  <ol class="flow">
+    <li><b>Library.</b> Each stored array <i>A</i> comes with the pulse optimized for it.</li>
+    <li><b>Compare.</b> For a new array <i>B</i>, optimal transport matches its atoms with those of each <i>A</i>. The cost of the best matching is the distance between the two arrays.</li>
+    <li><b>Reuse.</b> Take the nearest <i>A</i> and run its pulse on <i>B</i>, unchanged. One laser drives all atoms, so the matching selects the pulse and does not alter it.</li>
+    <li><b>Check.</b> The loss is how far the score of <i>A</i>’s pulse on <i>B</i> falls below the best score known for <i>B</i>. At 0% it does as well as <i>B</i>’s own best pulse.</li>
+  </ol>
+  <nav class="links" aria-label="Sections"><a href="#demo">Demo</a><a href="#why">Why it matters</a><a href="#optimal">Optimal pulse</a><a href="#method">Method</a><a href="#results">Results</a><a href="#limits">Limits</a><a href="#measured">Measured data</a><a href="#cite">Paper, code, data</a></nav>
+</header>
+
+<main>
+<section class="band demo" id="demo" aria-label="Demo">
+  <div class="bar">
+    <label for="family">Target family<select id="family"></select></label>
+    <button id="random" type="button">Random array</button>
+    <fieldset><legend>Pulse length Ω<sub>max</sub>T</legend><div class="seg" id="turns"></div></fieldset>
+    <label for="method" class="grow">Choose stored pulses by<select id="method"></select></label>
+    <button id="solve" type="button" class="main">Find 3 pulses</button>
+  </div>
+  <p id="about" class="note"></p>
+
+  <div class="work">
+    <div class="stage">
+      <div class="over"><div id="what"></div><div class="tools">
+        <button type="button" id="top" aria-pressed="false">Top view</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="in" aria-label="Zoom in">+</button></div></div>
+      <canvas id="view" tabindex="0" role="img" aria-label="Three-dimensional view of the target array. Drag or use the arrow keys to rotate."></canvas>
+      <div id="tip" role="status"></div>
+      <div id="focusnote"></div>
+      <p id="linknote"></p>
+      <div class="opts">
+        <fieldset><legend>Blockade radius</legend><div class="seg" id="blockade"></div></fieldset>
+        <fieldset><legend>Interactions</legend><div class="seg" id="edges"></div></fieldset>
+        <fieldset><legend>Target atoms</legend><div class="seg" id="edit"></div></fieldset>
+      </div>
+    </div>
+    <div class="found">
+      <h2>Retrieved from the library</h2>
+      <p id="status" role="status"></p><progress id="bar" max="1" value="0" hidden></progress>
+      <div id="cards"></div>
+      <p class="note" id="ranknote">Ranked by distance, which needs only positions. The loss is computed afterwards, by running each stored pulse on the target: lower is better.</p>
+    </div>
+  </div>
+
+  <section class="key" aria-label="How to read the picture"><h2>How to read the picture</h2><ul><li><svg viewBox="0 0 46 26" aria-hidden="true"><circle cx="11" cy="13" r="9.5" fill="var(--bg)" stroke="var(--tgt)" stroke-width="2"/><circle cx="35" cy="13" r="9.5" fill="color-mix(in srgb,var(--tgt) 65%,var(--bg))" stroke="var(--tgt)" stroke-width="2"/></svg><span><b>Green atom:</b> an atom of the target. The darker the fill, the more likely it is excited at the chosen time: empty 0%, full 100%.</span></li><li><svg viewBox="0 0 46 26" aria-hidden="true"><circle cx="23" cy="13" r="11" fill="color-mix(in srgb,var(--src) 30%,var(--bg))" stroke="var(--src)" stroke-width="2"/><text x="23" y="18" text-anchor="middle" font-weight="600">3</text></svg><span><b>Blue atom:</b> an atom of the stored array. Its fill has no meaning. Numbers in atoms are only names, the same as in the matrices.</span></li><li><svg viewBox="0 0 46 26" aria-hidden="true"><path d="M3 13H43" stroke="var(--tgt)" stroke-width="4"/></svg><span><b>Green or blue line:</b> two atoms of one array within one blockade radius. Thicker means stronger interaction. Point at it for the numbers.</span></li><li><svg viewBox="0 0 46 26" aria-hidden="true"><path d="M3 13H43" stroke="var(--ot)" stroke-width="4"/></svg><span><b>Orange line:</b> the transport plan links target atoms to stored atoms so that their surroundings match as well as possible overall. Thicker means more mass.</span></li><li><svg viewBox="0 0 46 26" aria-hidden="true"><path d="M3 13H43" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/></svg><span><b>Dashed line:</b> neighbors that are matched when the two orange-ringed atoms are compared. Atoms outside the two local structures fade.</span></li><li><svg viewBox="0 0 46 26" aria-hidden="true"><circle cx="23" cy="13" r="11" fill="color-mix(in srgb,var(--tgt) 14%,var(--bg))" stroke="var(--tgt)" stroke-dasharray="4 3"/><circle cx="23" cy="13" r="3" fill="var(--tgt)"/></svg><span><b>Sphere:</b> the blockade radius. Exciting two atoms closer than this is suppressed. A weaker Ω makes it larger. Turn it on and click an atom to see which atoms are inside.</span></li></ul></section>
+
+  <div class="pair">
+    <section class="panel"><h2>Pulse and response</h2>
+      <p>One laser drives all atoms at once. The pulse is two curves over a fixed time: Ω, how strongly it drives, and Δ, how far it is detuned from resonance.</p>
+      <div class="seg" id="drive" role="group" aria-label="Pulse that drives the target"></div>
+      <svg id="pulse" height="326" role="img" aria-label="Rabi frequency and detuning of the pulses over time"></svg>
+      <div class="time"><button type="button" id="play">Play</button><input type="range" id="t" min="0" max="1000" value="500" aria-label="Time in the pulse"></div>
+      <p id="now" class="num"></p>
+    </section>
+    <section class="panel"><h2>Hamiltonian of the target</h2>
+      <p class="eq"><i>H</i>(<i>t</i>) = <span>½ Ω(<i>t</i>) Σ<sub><i>i</i></sub> <i>X<sub>i</sub></i></span> <span>− Δ(<i>t</i>) Σ<sub><i>i</i></sub> <i>n<sub>i</sub></i></span> <span>+ Σ<sub><i>i</i>&lt;<i>j</i></sub> <i>V<sub>ij</sub> n<sub>i</sub>n<sub>j</sub></i></span></p>
+      <p>The Hamiltonian is the energy rule that moves the atoms. Its form is the same for every array; the positions enter only through <i>V</i>. An atom has two states: ground (<i>n</i> = 0) and excited to a Rydberg state (<i>n</i> = 1).</p>
+      <p id="hnow" class="num"></p>
+      <dl class="terms"><dt>½ Ω Σ <i>X<sub>i</sub></i><span id="hom" class="num"></span></dt><dd>The drive. It flips every atom between the two states.</dd>
+      <dt>− Δ Σ <i>n<sub>i</sub></i><span id="hde" class="num"></span></dt><dd>The detuning. It sets which state has lower energy. <span id="hsign"></span></dd>
+      <dt>Σ <i>V<sub>ij</sub> n<sub>i</sub>n<sub>j</sub></i><span id="hv" class="num"></span></dt><dd>The interaction. Two excited atoms cost energy, more so if they are close. <i>V<sub>ij</sub></i> = <i>C</i><sub>6</sub>/<i>r</i><sup>6</sup> does not change during the pulse.</dd></dl>
+      <div class="seg" id="hkind"></div>
+      <div class="scroll"><div id="ham" class="mat"></div></div>
+      <p class="note" id="hnote"></p>
+    </section>
+  </div>
+
+  <section class="panel" id="ot" aria-label="Transport"><h2 id="othead">Optimal transport</h2>
+    <p id="otnote"></p>
+    <div class="otrow">
+      <div><h3>Cost between atoms</h3><div class="scroll"><div id="cost" class="mat"></div></div></div>
+      <div><h3>Transport plan (% of all mass)</h3><div class="scroll"><div id="plan" class="mat"></div></div></div>
+      <div class="local"><h3>Matched local structures</h3><div id="local"></div></div>
+    </div>
+    <div class="time"><button type="button" id="replay">Replay the solution</button><span id="otstep" class="num"></span></div>
+  </section>
+  <p class="note">Everything here runs in your browser: distances, transport plans and the full quantum dynamics of up to 14 atoms (16 384 amplitudes). The 100 targets and 100 stored arrays are the test half of the paper. Atoms lie in a plane, as in the experiment; the third dimension shows the blockade spheres and separates the two arrays. The stored array may be turned, mirrored and shifted, which changes no distance. In all matrices a darker cell is a larger value; digits are black or white only to stay readable.</p>
+</section>
+
+<section class="band" id="why"><h2>Why it matters: reuse a pulse instead of optimizing a new one</h2>
+  <div class="two"><div>
+    <p>Optimizing a pulse means running many trial pulses, on a device or in a simulation, and it is usually done again for every new arrangement of atoms. Exact simulation also becomes twice as costly, or more, with each added atom.</p>
+    <p>This study shows that the local structure of an array, how each atom sits among its nearest neighbors, carries information about which already optimized pulse will work on it. The pulse can then be taken from another array, even one with a different shape or number of atoms.</p>
+    <p>Comparing positions takes a fraction of a second and no quantum run. What remains is to try the few pulses it suggests, so the effort spent once on a library serves many later arrays.</p></div>
+  <div><h3>Pulse runs on the new array until the loss is at most 5%</h3><div id="effort"></div>
+    <p class="note">Means over the 100 test targets. One run is one simulation of a pulse on the new array, which here also tells the optimizer how to improve it. Runs from a random pulse that never reached 5% (8%, 35% and 41%) count in full, and the cost of building the library is not included.</p></div></div>
+  <p class="text">Most of this saving comes from having a library at all: a generic pulse, the one that is best on average over many arrays, needs about as few runs. What the local structure adds is a lower mean loss when only a few pulses can be tried, most clearly for short pulses and least at 3π, as the results below show.</p>
+</section>
+
+<section class="band tint" id="optimal"><h2>What “optimal pulse” means here</h2>
+  <div class="steps">
+    <div><h3>The goal</h3><p>All atoms start in the ground state. At the end of the pulse we want as many excited atoms as possible, but no two that are close. The score is the mean number of excited atoms per atom, minus a penalty for close pairs: a full point per pair below 0.83 blockade radii, falling to zero at 1.2.</p></div>
+    <div><h3>What is searched</h3><p>One pulse over one fixed time <i>T</i>: 0.5, 1 or 1.5 µs. It is not periodic and does not repeat. Nine numbers fix its shape: four values of Ω, which starts and ends at zero, and five of Δ, joined by straight lines. Only the state at the end is scored.</p></div>
+    <div><h3>How it is found</h3><p>With at most 14 atoms the dynamics can be simulated exactly. Each simulation gives the score and how it changes with each of the nine numbers, so an optimizer (L-BFGS-B) can climb step by step. It climbs from 16 random pulses, and from 32 more if fewer than three agree within 1%.</p></div>
+  </div>
+  <p class="text">“Optimal” therefore means the best pulse we found for that array and that <i>T</i>. It is not proven to be the best possible, and a different <i>T</i> has a different optimal pulse. Another array has other interactions, so the same pulse leads it to another state; the loss measures what is lost.</p>
+  <p class="text">The simulator and the search are our own code. QuTiP and Pulser did not search for any pulse: they solved the same Hamiltonian independently, to confirm that our simulator is right.</p>
+</section>
+
+<section class="band" id="method"><h2>How the distance works</h2>
+  <div class="steps">
+    <div><h3>Bounded interactions</h3><p>Two atoms at distance <i>r</i> interact with <i>V</i> = <i>r</i><sup>−6</sup>, in units of the blockade radius and the largest Rabi frequency. Very strong couplings all act as a blockade, so we use <i>K</i> = <i>V</i>/(1+<i>V</i>), which stays between 0 and 1.</p></div>
+    <div><h3>Local environments</h3><p>Each atom is described by itself and its five nearest atoms: a 6 × 6 block of <i>K</i>. Two environments are compared under the best matching of their atoms, out of 120. Pairs far from the center count less.</p></div>
+    <div><h3>Optimal transport</h3><p>An array is a collection of environments. <i>D</i><sub>0</sub> is the least total cost of turning one collection into the other. It works for arrays of different size and does not depend on rotation, reflection or the order of the atoms.</p></div>
+  </div>
+  <figure class="scroll wide"><img src="@TRANSPORT@" alt="Transport plan between two arrays, their interaction matrices, one matched pair of environments, and the cost matrix with the optimal plan"><figcaption>One example from the benchmark: <i>D</i><sub>0</sub> between a stored array of 6 atoms and a new array of 8 atoms.</figcaption></figure>
+  <h3>Methods in the demo</h3>
+  <dl id="methods"></dl>
+</section>
+
+<section class="band tint" id="results"><h2>The best of the three nearest pulses loses about 1% at 2π</h2>
+  <p class="text">Mean loss: how far the score of a retrieved pulse falls below the best known score of the target. The further targets were generated after the test half had been evaluated.</p>
+  <div class="bar"><div class="seg" id="rk"></div><div class="seg" id="rs"></div></div>
+  <div id="bars"></div>
+  <h3>Differences to <i>D</i><sub>0</sub> in percentage points, with 95% intervals</h3>
+  <div class="scroll"><table id="diffs"></table></div>
+  <p class="text">Two comparisons at 2π were named before the test as the ones to look at first: one pulse by <i>D</i><sub>0</sub> against the simple rules and the generic pulse, and the best of three against the fixed list and the two-number rule. For one pulse at 2π, the lead of <i>D</i><sub>0</sub> over the generic pulse is within the uncertainty on the test half (0.2 points, 95% interval −0.7 to 1.1) and resolved on the further targets (1.2 points, 0.7 to 1.6). At 3π the interval of this comparison includes zero on both sets.</p>
+</section>
+
+<section class="band" id="limits"><h2>Where it stops helping</h2>
+  <ul class="text">
+    <li>The method narrows a library to a few good pulses. It does not certify a pulse.</li>
+    <li>Its advantage shrinks for longer pulses, larger arrays, and libraries without similar geometries. Without sources of the target’s own family, the lead over the generic pulse at 2π on the further targets falls to 0.1 points (−0.4 to 0.6).</li>
+    <li>If tuning is affordable, a generic pulse is a comparable start: after three evaluations each, it is behind by 0.3 points at 2π and level at 3π.</li>
+    <li>All transfers are simulated without noise. No pulse has been transferred between geometries on hardware.</li>
+  </ul>
+</section>
+
+<section class="band tint" id="measured"><h2>In measured data, slower sweeps made the response more local</h2>
+  <div class="two"><div>
+    <p>Kim <i>et al.</i> released experiments in which every shot is a new random array under the same sweep. We asked how many atoms around an atom are needed to predict its excitation.</p>
+    <p>Correlations are known to spread further in slower sweeps, so we expected this number to grow. It fell from 5.4 at 0.5 µs to 3.9 at 5 µs, while the share of excited atoms hardly changed from 1.5 µs on.</p>
+    <p>A weaker signal does not explain it: fast sweeps weakened at random to the same level still need 5.0 to 5.2 atoms. Our hypothesis is that noise during a slow sweep erases the influence of distant atoms first. Repeating the same arrays at several sweep times would test it.</p></div>
+  <figure><svg id="reach" height="300" role="img" aria-label="Atoms needed for 90 percent of the information, against sweep time"></svg><figcaption>Atoms needed for 90% of the information, with 95% intervals. Open: fast sweeps with outcomes replaced at random.</figcaption></figure></div>
+</section>
+
+<section class="band" id="cite"><h2>Paper, code and data</h2>
+  <p class="text">The paper is a draft. Links to the paper, the code and the simulated data will be added here when they are published.</p>
+  <p class="text note">Measured data: K. Kim <i>et al.</i>, <a href="https://doi.org/10.1038/s41597-024-02926-9">Scientific Data 11, 111 (2024)</a>. Slower sweeps and correlations: A. Keesling <i>et al.</i>, <a href="https://doi.org/10.1038/s41586-019-1070-1">Nature 568, 207 (2019)</a>. The simulation, analysis and this page were coded with Claude (Anthropic), a generative AI system.</p>
+</section>
+</main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script id="figures" type="application/json">/*RESULTS*/</script>
+<script>/*CORE*/</script>
+<script>/*DEMO*/</script>
+</body>
+</html>

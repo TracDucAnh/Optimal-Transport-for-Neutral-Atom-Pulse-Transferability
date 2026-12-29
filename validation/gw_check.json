@@ -1,0 +1,33 @@
+{
+ "share of the 10 000 pairs whose stored value could be lowered by more than 1%": 0.0742,
+ "1pi: mean loss of GW as reported and with the lower values, %": {
+  "best of 1": [
+   3.7514163078688973,
+   3.8112493841423727
+  ],
+  "best of 3": [
+   1.9093623143045504,
+   1.8896855144447924
+  ]
+ },
+ "2pi: mean loss of GW as reported and with the lower values, %": {
+  "best of 1": [
+   5.002047407674722,
+   4.764359538357018
+  ],
+  "best of 3": [
+   2.2652493392236734,
+   2.2473199063434675
+  ]
+ },
+ "3pi: mean loss of GW as reported and with the lower values, %": {
+  "best of 1": [
+   6.390812433286337,
+   6.202475144494327
+  ],
+  "best of 3": [
+   2.828661481995942,
+   2.815785000774914
+  ]
+ }
+}

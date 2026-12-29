@@ -1,0 +1,440 @@
+{
+ "constants": {
+  "C6 (rad/us um^6)": 865723.02,
+  "Rb for Omega_max/2pi = 1 MHz (um)": 7.186760677748386,
+  "Omega_max/2pi (MHz) for which Rb = 7.2 um": 0.9890178247753195
+ },
+ "hamiltonian": {
+  "largest element difference, relative to the largest element": 7.037363674939208e-07
+ },
+ "exact": {
+  "one atom, detuned Rabi formula: largest error": 2.6465408059506146e-08,
+  "blockaded pair, sqrt(2) enhancement: error": 3.6773781819654516e-07,
+  "blockaded pair: double excitation": 2.5956799042633545e-07,
+  "two atoms at finite distance, 3-level solution: largest error": 2.155932100622593e-07,
+  "repulsion and sign of Delta: double excitation at Delta = +V/2, 0, -V/2": [
+   0.8375258927066138,
+   0.0015899831931356022,
+   9.664219093665425e-06
+  ]
+ },
+ "invariants": {
+  "norm: largest error": 1.509903313490213e-14,
+  "return to |0...0> after running backwards: largest error": 2.7311486405778848e-14,
+  "constant H, energy: largest drift (units of Omega_max)": 1.093804804397358e-06,
+  "rotation, mirror, shift, new order of atoms: largest change": 4.996003610813204e-16,
+  "gradient against differences: largest error": 1.6527482160633156e-10,
+  "order of convergence in the step: median": 1.8759998987466502,
+  "two distant copies score as one: largest change": 2.406304322466468e-12
+ },
+ "objective": {
+  "targets": 100,
+  "largest possible score / MIS size: median, max": [
+   1.0,
+   1.1753525406486898
+  ],
+  "targets where a maximum of the score is an independent set": 0.79,
+  "best score of an MIS / largest possible: median, min": [
+   1.0,
+   0.6143163210360589
+  ],
+  "all, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.442,
+    0.812,
+    0.674,
+    0.215,
+    0.043
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.993,
+    0.667
+   ],
+   "ratio: best of library, pick by score": [
+    0.813,
+    0.811
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.248,
+    0.214
+   ]
+  },
+  "all, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.494,
+    0.906,
+    0.711,
+    0.432,
+    0.049
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.994,
+    0.878
+   ],
+   "ratio: best of library, pick by score": [
+    0.908,
+    0.903
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.484,
+    0.404
+   ]
+  },
+  "all, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.511,
+    0.942,
+    0.78,
+    0.586,
+    0.039
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.993,
+    0.931
+   ],
+   "ratio: best of library, pick by score": [
+    0.947,
+    0.937
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.658,
+    0.541
+   ]
+  },
+  "lines, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.374,
+    0.797,
+    0.529,
+    0.162,
+    0.052
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.987,
+    0.491
+   ],
+   "ratio: best of library, pick by score": [
+    0.797,
+    0.796
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.182,
+    0.161
+   ]
+  },
+  "lines, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.417,
+    0.896,
+    0.599,
+    0.399,
+    0.046
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.995,
+    0.927
+   ],
+   "ratio: best of library, pick by score": [
+    0.893,
+    0.893
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.432,
+    0.39
+   ]
+  },
+  "lines, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.436,
+    0.945,
+    0.719,
+    0.601,
+    0.031
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.995,
+    0.963
+   ],
+   "ratio: best of library, pick by score": [
+    0.937,
+    0.935
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.624,
+    0.55
+   ]
+  },
+  "regular, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.372,
+    0.766,
+    0.701,
+    0.155,
+    0.037
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.994,
+    0.565
+   ],
+   "ratio: best of library, pick by score": [
+    0.767,
+    0.764
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.174,
+    0.154
+   ]
+  },
+  "regular, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.428,
+    0.88,
+    0.762,
+    0.393,
+    0.031
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.999,
+    0.882
+   ],
+   "ratio: best of library, pick by score": [
+    0.879,
+    0.874
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.413,
+    0.361
+   ]
+  },
+  "regular, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.45,
+    0.932,
+    0.839,
+    0.589,
+    0.016
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.999,
+    0.951
+   ],
+   "ratio: best of library, pick by score": [
+    0.928,
+    0.921
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.603,
+    0.53
+   ]
+  },
+  "irregular, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.423,
+    0.761,
+    0.586,
+    0.097,
+    0.062
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.967,
+    0.732
+   ],
+   "ratio: best of library, pick by score": [
+    0.762,
+    0.76
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.11,
+    0.096
+   ]
+  },
+  "irregular, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.483,
+    0.877,
+    0.608,
+    0.275,
+    0.063
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.97,
+    0.777
+   ],
+   "ratio: best of library, pick by score": [
+    0.879,
+    0.875
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.309,
+    0.264
+   ]
+  },
+  "irregular, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.504,
+    0.919,
+    0.676,
+    0.425,
+    0.051
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.972,
+    0.852
+   ],
+   "ratio: best of library, pick by score": [
+    0.924,
+    0.915
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.496,
+    0.392
+   ]
+  },
+  "clustered, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.413,
+    0.966,
+    0.685,
+    0.598,
+    0.048
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.999,
+    0.404
+   ],
+   "ratio: best of library, pick by score": [
+    0.966,
+    0.965
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.723,
+    0.605
+   ]
+  },
+  "clustered, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.429,
+    0.996,
+    0.697,
+    0.687,
+    0.097
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.996,
+    0.769
+   ],
+   "ratio: best of library, pick by score": [
+    0.996,
+    0.995
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.885,
+    0.618
+   ]
+  },
+  "clustered, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.431,
+    0.999,
+    0.751,
+    0.748,
+    0.094
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.989,
+    0.814
+   ],
+   "ratio: best of library, pick by score": [
+    0.999,
+    0.998
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.92,
+    0.692
+   ]
+  },
+  "sparse, 1pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.758,
+    0.822,
+    1.0,
+    0.136,
+    0.0
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.999,
+    0.948
+   ],
+   "ratio: best of library, pick by score": [
+    0.828,
+    0.819
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.135,
+    0.128
+   ]
+  },
+  "sparse, 2pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.842,
+    0.911,
+    1.0,
+    0.525,
+    0.0
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    0.999,
+    0.987
+   ],
+   "ratio: best of library, pick by score": [
+    0.929,
+    0.909
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.511,
+    0.496
+   ]
+  },
+  "sparse, 3pi": {
+   "own pulse: score, ratio, P(independent), P(MIS), share of edges excited": [
+    0.859,
+    0.928,
+    1.0,
+    0.656,
+    0.0
+   ],
+   "rank correlation of score with ratio, with P(MIS): median over targets": [
+    1.0,
+    0.993
+   ],
+   "ratio: best of library, pick by score": [
+    0.974,
+    0.931
+   ],
+   "P(MIS): best of library, pick by score": [
+    0.783,
+    0.636
+   ]
+  }
+ },
+ "pulser": {
+  "cases": 60,
+  "exact Rb: largest score difference": 0.00020637585514748924,
+  "exact Rb: smallest state fidelity": 0.9999227428020496,
+  "Rb = 7.2 um: largest score difference": 0.0006685015207777978,
+  "Rb = 7.2 um: median": 0.00013008650348872441,
+  "Rb = 7.2 um: largest relative difference": 0.0012252738295196464
+ },
+ "transfer": {
+  "pairs": 60,
+  "sizes": [
+   8,
+   12,
+   14
+  ],
+  "largest score difference": 0.000605773925414721,
+  "largest difference of the loss, points": 0.10581997848374547,
+  "pairs that change side of 5%": 0,
+  "reference: largest norm error": 5.878970823480767e-05
+ }
+}

@@ -1,0 +1,7 @@
+numpy
+scipy
+matplotlib
+shapely
+pot
+pulser-core
+pytest

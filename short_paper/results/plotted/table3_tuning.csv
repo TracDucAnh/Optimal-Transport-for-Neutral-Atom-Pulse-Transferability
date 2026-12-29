@@ -1,0 +1,25 @@
+duration,start,evaluations,runs that fail (%)
+1pi,"D0, best of 3",1.0,0.0
+2pi,"D0, best of 3",1.14,0.0
+3pi,"D0, best of 3",1.5,1.0000000000000009
+1pi,D0,1.0,0.0
+2pi,D0,2.65,5.000000000000004
+3pi,D0,3.5,6.000000000000005
+1pi,w1_degree,1.08,0.0
+2pi,w1_degree,2.8,3.0000000000000027
+3pi,w1_degree,2.68,4.0000000000000036
+1pi,two_numbers,1.06,0.0
+2pi,two_numbers,2.25,3.0000000000000027
+3pi,two_numbers,3.61,5.000000000000004
+1pi,generic pulse,1.28,0.0
+2pi,generic pulse,1.16,0.0
+3pi,generic pulse,1.54,1.0000000000000009
+1pi,"fixed list, best of 3",1.24,0.0
+2pi,"fixed list, best of 3",1.36,0.0
+3pi,"fixed list, best of 3",1.37,1.0000000000000009
+1pi,random source,2.62,0.666666666666671
+2pi,random source,6.233333333333333,7.9999999999999964
+3pi,random source,7.35,12.333333333333329
+1pi,random pulse,12.39625,8.062499999999995
+2pi,random pulse,29.430625,35.0
+3pi,random pulse,35.36625,41.0

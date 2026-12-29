@@ -1,0 +1,37 @@
+{
+ "pairs": 599,
+ "D0 range": [
+  0.47236665036427034,
+  2.8274208457504844
+ ],
+ "spearman of |difference| with D0": [
+  0.21222030300675632,
+  1.580147373684826e-07
+ ],
+ "spearman with difference of atom number": [
+  0.12420953065062047,
+  0.002323598932846677
+ ],
+ "quarters": [
+  {
+   "D0": 0.6610287171390736,
+   "rms difference": 0.04867201564255417,
+   "counting noise if atoms were independent": 0.0649717696436411
+  },
+  {
+   "D0": 0.9580332014061579,
+   "rms difference": 0.0702623485986265,
+   "counting noise if atoms were independent": 0.07499498318438944
+  },
+  {
+   "D0": 1.315272479173715,
+   "rms difference": 0.07025464200996119,
+   "counting noise if atoms were independent": 0.07342428989267222
+  },
+  {
+   "D0": 1.952100742033222,
+   "rms difference": 0.08529075823689261,
+   "counting noise if atoms were independent": 0.07316500656357997
+  }
+ ]
+}

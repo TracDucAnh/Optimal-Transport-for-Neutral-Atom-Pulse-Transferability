@@ -1,0 +1,23 @@
+{
+ "1pi": {
+  "arrays with 32 more starts": 0,
+  "fewest runs within 1% of the best": 4,
+  "evaluations": 242349,
+  "targets whose reference rose by more than 0.1%": 0,
+  "largest rise": 0.00011821131632427928
+ },
+ "2pi": {
+  "arrays with 32 more starts": 13,
+  "fewest runs within 1% of the best": 3,
+  "evaluations": 362038,
+  "targets whose reference rose by more than 0.1%": 6,
+  "largest rise": 0.011730064652962335
+ },
+ "3pi": {
+  "arrays with 32 more starts": 43,
+  "fewest runs within 1% of the best": 3,
+  "evaluations": 459114,
+  "targets whose reference rose by more than 0.1%": 12,
+  "largest rise": 0.025360187712249793
+ }
+}

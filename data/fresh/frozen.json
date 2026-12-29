@@ -1,0 +1,81 @@
+{
+ "cut": 1.0,
+ "fixed": {
+  "calibration": {
+   "1": [
+    "ring-030",
+    "random-006",
+    "triangular-001",
+    "ladder-035",
+    "kagome-077",
+    "triangles-048",
+    "random-000",
+    "ladder-010",
+    "sparse_random-072",
+    "square-117"
+   ],
+   "2": [
+    "random-092",
+    "random_filling-007",
+    "honeycomb-097",
+    "random-006",
+    "ladder-107",
+    "triangular_ladder-095",
+    "random-000",
+    "square-117",
+    "displaced_lattice-000",
+    "sparse_lattice-082"
+   ],
+   "3": [
+    "random_filling-037",
+    "random-020",
+    "ladder-057",
+    "lieb-040",
+    "displaced_lattice-082",
+    "mixed_groups-040",
+    "kagome-070",
+    "displaced_lattice-026",
+    "random-071",
+    "square-117"
+   ]
+  },
+  "test": {
+   "1": [
+    "lieb-000",
+    "sparse_lattice-002",
+    "triangular_ladder-012",
+    "kagome-057",
+    "triangles-088",
+    "ladder-040",
+    "sparse_random-006",
+    "ring-071",
+    "square-042",
+    "random-116"
+   ],
+   "2": [
+    "displaced_lattice-057",
+    "square-041",
+    "sparse_random-057",
+    "triangular_ladder-012",
+    "displaced_lattice-071",
+    "ladder-045",
+    "triangular-096",
+    "ring-042",
+    "chain-090",
+    "random-116"
+   ],
+   "3": [
+    "random-116",
+    "random_filling-087",
+    "sparse_random-040",
+    "chain-112",
+    "displaced_lattice-062",
+    "ladder-087",
+    "triangular-076",
+    "ladder-076",
+    "displaced_lattice-071",
+    "chain-002"
+   ]
+  }
+ }
+}
