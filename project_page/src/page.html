@@ -10,6 +10,7 @@
 <body>
 <header class="band top">
   <h1>Choosing Stored Pulses for New Neutral-Atom Arrays by Optimal Transport</h1>
+  <p class="by">Anh Trac Duc Dinh</p>
   <p class="lead">Goal: find a good pulse for a new array of atoms in a library of pulses, each optimized for one specific array, instead of optimizing again. The local structure around the atoms indicates which pulse to reuse.</p>
   <ol class="flow">
     <li><b>Library.</b> Each stored array <i>A</i> comes with the pulse optimized for it.</li>
@@ -85,7 +86,7 @@
     </div>
     <div class="time"><button type="button" id="replay">Replay the solution</button><span id="otstep" class="num"></span></div>
   </section>
-  <p class="note">Everything here runs in your browser: distances, transport plans and the full quantum dynamics of up to 14 atoms (16 384 amplitudes). The 100 targets and 100 stored arrays are the test half of the paper. Atoms lie in a plane, as in the experiment; the third dimension shows the blockade spheres and separates the two arrays. The stored array may be turned, mirrored and shifted, which changes no distance. In all matrices a darker cell is a larger value; digits are black or white only to stay readable.</p>
+  <p class="note">Everything here runs in your browser: distances, transport plans and the full quantum dynamics of up to 14 atoms (16 384 amplitudes). All 600 arrays of the study can be the target, and the other 599 form its library. This is a larger library than in the results below, which use 100 test targets with 100 stored arrays, and 200 further targets with 200. Atoms lie in a plane, as in the experiment; the third dimension shows the blockade spheres and separates the two arrays. The stored array may be turned, mirrored and shifted, which changes no distance. In all matrices a darker cell is a larger value; digits are black or white only to stay readable.</p>
 </section>
 
 <section class="band" id="why"><h2>Why it matters: reuse a pulse instead of optimizing a new one</h2>
@@ -147,6 +148,12 @@
 
 <section class="band" id="cite"><h2>Paper, code and data</h2>
   <p class="text">The paper is a draft. Links to the paper, the code and the simulated data will be added here when they are published.</p>
+  <pre><code>@unpublished{dinh2026pulses,
+  author = {Dinh, Anh Trac Duc},
+  title  = {Choosing Stored Pulses for New Neutral-Atom Arrays by Optimal Transport},
+  note   = {Draft},
+  year   = {2026}
+}</code></pre>
   <p class="text note">Measured data: K. Kim <i>et al.</i>, <a href="https://doi.org/10.1038/s41597-024-02926-9">Scientific Data 11, 111 (2024)</a>. Slower sweeps and correlations: A. Keesling <i>et al.</i>, <a href="https://doi.org/10.1038/s41586-019-1070-1">Nature 568, 207 (2019)</a>. The simulation, analysis and this page were coded with Claude (Anthropic), a generative AI system.</p>
 </section>
 </main>

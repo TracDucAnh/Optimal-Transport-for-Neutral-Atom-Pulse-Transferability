@@ -13,30 +13,42 @@ DATA, SRC = ROOT / "data", ROOT / "project_page" / "src"
 TURNS = (1, 2, 3)
 
 
-def demo_data():
-    """The 100 targets and 100 stored arrays of the test half, and the pulses of the fixed list (exploration half)."""
-    records = {r["id"]: r for r in map(json.loads, open(DATA / "arrays.jsonl"))}
-    z = np.load(DATA / "stage2" / "distances.npz")
-    targets, sources = ([str(i) for i in z[f"test/{k}"]] for k in ("targets", "sources"))
-    gw, d0 = z["test/GW"], z["test/D0"]
-    fixed = {t: v[:3] for t, v in json.loads((DATA / "stage5" / "frozen5.json").read_text()).items()}
-    extra = sorted({i for v in fixed.values() for i in v})
-    pulse, ref = {}, {}
-    for t in TURNS:
-        for i in (*targets, *sources, *extra):
-            o = np.load(DATA / "stage3" / f"{t}pi" / f"opt_{i}.npz")
-            pulse[i, t] = [round(float(x), 5) for x in o["pulse"][o["score"].argmax()]]
-            if i in targets:
-                ref[i, t] = max(o["score"].max(), np.load(DATA / "stage3" / f"{t}pi" / f"transfer_{i}.npz")["score"].max())
+def demo_data(check=False):
+    """All 600 arrays (400 of Stage 1, 200 further targets): each is a possible target, and all others are its library.
+
+    loss holds 1e4 x the loss of every pulse on every array as 16-bit integers, [duration][target][source]. With check,
+    also the stored D0 and GW of the test half, which test_core.js compares with.
+    """
+    old, new = ({r["id"]: r for r in map(json.loads, open(DATA / d / "arrays.jsonl"))} for d in (".", "fresh"))
+    records = old | new
     c = np.load(DATA / "stream" / "cross.npz")
-    at, score = {str(i): k for k, i in enumerate(c["ids"])}, c["score"]
-    loss = [[[round(float(1 - score[at[b], t - 1, at[a]] / ref[b, t]), 4) for a in (*sources, *extra)] for b in targets] for t in TURNS]
-    entry = lambda i: {"id": i, "f": records[i]["family"], "c": records[i]["class"], "p": records[i]["positions"],  # noqa: E731
-                       "u": [pulse[i, t] for t in TURNS], **({"r": [round(float(ref[i, t]), 6) for t in TURNS]} if i in targets else {})}
-    return {"targets": [entry(i) for i in targets], "sources": [entry(i) for i in (*sources, *extra)], "library": len(sources), "loss": loss,
-            "fixed": [[(*sources, *extra).index(i) for i in fixed[str(t)]] for t in TURNS],
-            "gw": np.round(gw, 6).tolist(), "d0": np.round(d0, 5).tolist(),
-            "spreads": json.loads((DATA / "stage4" / "frozen.json").read_text())["spreads"]}
+    ids = [str(i) for i in c["ids"]]
+    pulse, ref = {}, {}
+    for k, i in enumerate(ids):
+        for t in TURNS:
+            if i in new:
+                o = np.load(DATA / "fresh" / "runs" / f"{t}pi_{i}.npz")
+                score, best, other = o["opt_score"], o["opt_pulse"], [*o["reuse"], *o["tuned_score"]]
+            else:
+                o = np.load(DATA / "stage3" / f"{t}pi" / f"opt_{i}.npz")
+                score, best = o["score"], o["pulse"]
+                more = DATA / "stage3" / f"{t}pi" / f"transfer_{i}.npz"
+                other = list(np.load(more)["score"]) if more.exists() else []
+            pulse[i, t] = [round(float(x), 5) for x in best[score.argmax()]]
+            ref[k, t] = float(max([score.max(), *other]))
+    best = np.array([[ref[k, t] for t in TURNS] for k in range(len(ids))])
+    loss = 1 - c["score"].transpose(1, 0, 2) / best.T[:, :, None]                # duration x target x source
+    packed = base64.b64encode(np.round(1e4 * loss).astype("<i2").tobytes()).decode()
+    z = np.load(DATA / "stage2" / "distances.npz")
+    fixed = json.loads((DATA / "stage5" / "frozen5.json").read_text())
+    out = {"arrays": [{"id": i, "f": records[i]["family"], "c": records[i]["class"], "p": records[i]["positions"],
+                       "u": [pulse[i, t] for t in TURNS], "r": [round(ref[k, t], 6) for t in TURNS]} for k, i in enumerate(ids)],
+           "loss": packed, "fixed": [[ids.index(i) for i in fixed[str(t)][:4]] for t in TURNS],      # one spare: the target itself is left out
+           "spreads": json.loads((DATA / "stage4" / "frozen.json").read_text())["spreads"]}
+    if check:
+        out["test"] = {**{k: [ids.index(str(i)) for i in z[f"test/{k}"]] for k in ("targets", "sources")},
+                       "d0": np.round(z["test/D0"], 5).tolist(), "gw": np.round(z["test/GW"], 6).tolist()}
+    return out
 
 
 def result_data():
@@ -62,6 +74,6 @@ def main():
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["--data"]:
-        print(json.dumps(demo_data()))
+        print(json.dumps(demo_data(check=True)))
     else:
         main()

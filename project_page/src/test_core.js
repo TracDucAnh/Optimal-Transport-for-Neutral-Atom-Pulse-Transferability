@@ -1,5 +1,9 @@
 // The browser code against the stored results of the Python code:  python scripts/build_project_page.py --data > d.json; node test_core.js d.json
-const C = require('./core.js'), D = JSON.parse(require('fs').readFileSync(process.argv[2])), S = D.sources.slice(0, D.library);
+const C = require('./core.js'), A = JSON.parse(require('fs').readFileSync(process.argv[2]));
+// the test half, whose D0 and GW are stored: 100 targets and 100 sources
+const raw = Buffer.from(A.loss, 'base64'), N = A.arrays.length, pick = k => A.test[k].map(i => A.arrays[i]);
+const D = { targets: pick('targets'), sources: pick('sources'), d0: A.test.d0, gw: A.test.gw,
+  loss: [0, 1, 2].map(t => A.test.targets.map(i => A.test.sources.map(j => raw.readInt16LE(2 * ((t * N + i) * N + j)) / 1e4))) }, S = D.sources;
 const now = () => performance.now();
 let t = now(), worst = 0, slow = 0;
 const mt = D.targets.map(x => C.matrices(x.p)), ms = D.sources.map(x => C.matrices(x.p)), es = ms.map(m => C.environments(m, true));

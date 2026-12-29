@@ -1,7 +1,9 @@
 {
 const $ = id => document.getElementById(id), D = JSON.parse($('data').textContent), F = JSON.parse($('figures').textContent), UM = Core.RB_UM;
-const LIB = D.sources.slice(0, D.library).map((_, j) => j), PI = ['π', '2π', '3π'], NAMES = ['1pi', '2pi', '3pi'];
+D.targets = D.sources = D.arrays;                          // every array can be the target; the others are its library
+const SIZE = D.arrays.length, LIB = D.arrays.map((_, j) => j), others = () => LIB.filter(j => j !== S.target), PI = ['π', '2π', '3π'], NAMES = ['1pi', '2pi', '3pi'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wait = ms => new Promise(r => setTimeout(r, calm ? 0 : ms)), pause = () => new Promise(r => setTimeout(r));
+const LOSS = new Int16Array(Uint8Array.from(atob(D.loss), c => c.charCodeAt(0)).buffer), loss = (T, i, j) => LOSS[((T - 1) * SIZE + i) * SIZE + j] / 1e4;
 const nice = f => f.replace(/_/g, ' ').replace('displaced lattice', 'displaced lattice');
 const METHODS = {
   D0: ['Optimal transport of environments, D₀', 'The method of the paper. Compares the six-atom surroundings of every atom.', 'D₀'],
@@ -9,7 +11,7 @@ const METHODS = {
   W1: ['Transport of degrees, W₁', 'Transport between the degrees of the atoms, a degree being the sum of the couplings of an atom. It knows how crowded each atom is, not how its neighbors are placed.', 'W₁'],
   two: ['Two numbers', 'Differences in mean degree and in mean nearest-neighbor distance, scaled and added. No matching of atoms.', 'difference'],
   fixed: ['Fixed list (ignores the target)', 'The same three pulses for every target, chosen on the exploration half for the lowest mean loss. The first one is the generic pulse.', ''],
-  best: ['Lowest loss in the library (hindsight)', 'The three pulses that turn out best when all 100 are tried on the target. Not a method: it shows what the library could give.', 'loss'],
+  best: ['Lowest loss in the library (hindsight)', 'The three pulses that turn out best when every stored pulse is tried on the target. Not a method: it shows what the library could give.', 'loss'],
 };
 const mS = D.sources.map(s => Core.matrices(s.p)), envS = [];
 const S = { target: 0, pos: null, m: null, edited: false, turns: 2, method: 'D0', found: [], sel: -1, ot: null, shown: null, pair: null, t: .5, own: null, viaSel: null, drive: 'own',
@@ -172,29 +174,33 @@ async function dynamics() {
 }
 
 // ---------------------------------------------------------------- retrieval
+function gwStored(m, j) {                                     // 8 starting plans with a fixed seed, so that a target always gets the same answer
+  let seed = 1 + j; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  return Math.min(...Core.gwStarts(m, mS[j], null, 8, rnd).map(X => Core.gwFrom(m.K, mS[j].K, X).value));
+}
 async function search(keep = -1) {
   const id = ++S.job, live = () => id === S.job, m = S.m, T = S.turns, k = S.method, status = $('status'), bar = $('bar'), started = performance.now();
   if (keep < 0) { S.otJob++; S.sel = -1; S.ot = S.shown = S.pair = S.viaSel = null; S.sep = 0; S.drive = 'own'; S.found = []; cards(); driveButtons(); $('ot').hidden = true; linkNote(); title(); redraw(); }
-  bar.hidden = false; const score = new Float64Array(D.library), envT = k === 'D0' ? Core.environments(m, true) : null; let last = performance.now(), order;
-  if (k === 'fixed') order = D.fixed[T - 1].slice();
+  bar.hidden = false; const score = new Float64Array(SIZE), lib = others(), envT = k === 'D0' ? Core.environments(m, true) : null; let last = performance.now(), order;
+  if (k === 'fixed') order = D.fixed[T - 1].filter(j => j !== S.target).slice(0, 3);
   else {
-    for (const j of LIB) {
+    for (const [done, j] of lib.entries()) {
       if (k === 'D0') score[j] = Core.d0(envT, envS[j] ??= Core.environments(mS[j], true));
-      else if (k === 'GW') score[j] = S.edited ? Math.min(...Core.gwStarts(m, mS[j], null, 8, Math.random).map(X => Core.gwFrom(m.K, mS[j].K, X).value)) : D.gw[S.target][j];
+      else if (k === 'GW') score[j] = S.edited ? Math.min(...Core.gwStarts(m, mS[j], null, 8, Math.random).map(X => Core.gwFrom(m.K, mS[j].K, X).value)) : gwStored(m, j);
       else if (k === 'W1') score[j] = Core.w1(m, mS[j]).value; else if (k === 'two') score[j] = Core.twoNumbers(m, mS[j], D.spreads);
-      else score[j] = S.edited ? -Core.run(S.pos, D.sources[j].u[T - 1], T).score : D.loss[T - 1][S.target][j];
-      if (performance.now() - last > 14) { bar.value = j / D.library; status.textContent = `Compared with ${j + 1} of ${D.library} stored arrays`; await pause(); if (!live()) return; last = performance.now(); }
+      else score[j] = S.edited ? -Core.run(S.pos, D.sources[j].u[T - 1], T).score : loss(T, S.target, j);
+      if (performance.now() - last > 14) { bar.value = done / lib.length; status.textContent = `Compared with ${done + 1} of ${lib.length} stored arrays`; await pause(); if (!live()) return; last = performance.now(); }
     }
-    order = LIB.slice().sort((a, b) => score[a] - score[b]).slice(0, 3);
+    order = lib.slice().sort((a, b) => score[a] - score[b]).slice(0, 3);
   }
-  const ms = performance.now() - started, stored = !S.edited && (k === 'GW' || k === 'best'); bar.value = 1; if (!live()) return;
+  const ms = performance.now() - started, stored = !S.edited && k === 'best'; bar.value = 1; if (!live()) return;
   if (keep < 0) S.found = []; const next = [];
   for (const [r, j] of order.entries()) {
     const f = { j, m: mS[j], value: score[j], rank: r }; next.push(f); if (keep < 0) { S.found = next.slice(); cards(); redraw(); await wait(240); if (!live()) return; }
     const s = await sim(S.pos, D.sources[j].u[T - 1], T, live); if (!s) return; f.score = s.score; f.loss = S.edited ? null : 1 - s.score / D.targets[S.target].r[T - 1]; if (keep < 0) { cards(); await wait(200); if (!live()) return; }
   }
   const top = Math.max(...next.map(f => f.score)); next.forEach(f => { f.best = f.score === top; }); const old = keep >= 0 && S.found[keep] ? S.found[keep].j : -1; S.found = next; bar.hidden = true;
-  status.textContent = k === 'fixed' ? 'The same three for every target. Pick one.' : `${stored ? 'Ranked by the stored values of the paper' : `100 arrays compared in ${ms.toFixed(0)} ms`}. Pick one.`;
+  status.textContent = k === 'fixed' ? 'The same three for every target. Pick one.' : `${stored ? 'Ranked by the stored values of the paper' : `${lib.length} arrays compared in ${ms.toFixed(0)} ms`}. Pick one.`;
   if (keep >= 0) { const at = next.findIndex(f => f.j === old); if (at >= 0) { S.sel = at; dynamics(); } else choose(0, true); } cards(); title(); redraw();
 }
 function cards() {
@@ -217,7 +223,7 @@ async function solveOT(animate) {
     const starts = Core.gwStarts(a, b, Core.d0Detail(a, b).plan, animate ? 200 : 12, Math.random); let best = null;
     for (const [k, T] of starts.entries()) { const r = Core.gwFrom(a.K, b.K, T); if (!best || r.value < best.value - 1e-9) { best = r; set(r); S.shown = r.plan; matrices(); redraw(); }
       if (animate && k % 4 === 3) { $('otstep').textContent = `start ${k + 1} of ${starts.length}: best GW = ${best.value.toFixed(5)}`; await pause(); if (!live()) return; } }
-    $('otstep').textContent = `GW = ${best.value.toFixed(5)}, best of ${starts.length} starts${S.edited || S.found[S.sel].j >= D.library ? '' : `; paper, 200 starts: ${D.gw[S.target][f.j].toFixed(5)}`}`; return;
+    $('otstep').textContent = `GW = ${best.value.toFixed(5)}, best of ${starts.length} starts`; return;
   }
   const r = lens === 'W1' ? Core.w1(a, b, view3) : Core.d0Detail(a, b, view3), ms = performance.now() - t0; set(r);
   const done = () => { S.shown = r.plan; $('otstep').textContent = `${METHODS[lens][2]} = ${r.value.toFixed(4)}, solved exactly in ${ms.toFixed(1)} ms with ${r.steps.length} steps`; if (!S.pair) { let top = [0, 0], c = -1; if (lens === 'D0') r.plan.forEach((row, i) => row.forEach((x, j) => { if (x > 1e-9 && x * 10 - r.cost[i][j] * .001 > c) { c = x * 10 - r.cost[i][j] * .001; top = [i, j]; } })); local(top, false); } else local(S.pair); matrices(); redraw(); };
