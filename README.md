@@ -44,9 +44,10 @@ python -m pytest
 python scripts/run_stage4.py --split test --open-test
 python scripts/run_stage5.py --split test --open-test
 python scripts/run_fresh.py judge
+OMP_NUM_THREADS=1 python scripts/run_fgw.py   # choice by fused GW, added after the test, about 25 min
 ```
 
-The last three overwrite files under `data/stage4`, `data/stage5` and `data/fresh`; run them on a copy to compare.
+The last four overwrite files under `data/stage4`, `data/stage5` and `data/fresh`; run them on a copy to compare.
 
 ## Everything from the beginning
 
@@ -58,6 +59,7 @@ The last three overwrite files under `data/stage4`, `data/stage5` and `data/fres
 | exploration half | `run_stage4.py`, `run_stage4_extra.py`, `run_stage5.py`, `run_stage5_large.py` | `data/stage4/`, `data/stage5/` |
 | test half, once | the same with `--split test --open-test` | |
 | 200 further targets | `run_fresh.py make`, `modal_fresh.py`, `run_fresh.py judge` | `data/fresh/` |
+| choice by fused GW (exploratory) | `run_fgw.py` | `data/fgw/` |
 | measured data | `fetch_stage6.py` (475 MB), `run_stage6.py` | `data/stage6/` |
 
 The test half has been opened, so `run_stage5.py` without `--split test` ends with the message that `frozen5.json` is left as it was. This is intended.

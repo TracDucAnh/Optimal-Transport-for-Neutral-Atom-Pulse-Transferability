@@ -16,8 +16,8 @@
 |---|---|---|
 | Fig. 1 | `plotted/fig1_task.csv` | `per_target/pairs_test.csv`, `per_target/pulses.csv` |
 | Fig. 2 | `plotted/fig2_transport.csv` | computed from positions; D0 compared with `per_target/pairs_test.csv` |
-| Fig. 5, Table II | `plotted/fig5_differences.csv`, `table1_main.csv` | `raw/3_choice/results_test.json`, `raw/4_further_targets/results.json` |
-| Fig. 6 | `plotted/fig6_tries.csv` | (a) `raw/4_further_targets/results.json`, (b) `raw/3_choice/large_calibration.json` |
+| Fig. 5, Table II | `plotted/fig5_differences.csv`, `table1_main.csv` | `raw/3_choice/results_test.json`, `raw/4_further_targets/results.json`; FGW: `raw/3_choice_fgw/results.json` (after the test) |
+| Fig. 6 | `plotted/fig6_tries.csv` | (a) `raw/4_further_targets/results.json`, (b) `raw/3_choice/large_calibration.json`; FGW: `raw/3_choice_fgw/results.json` |
 | Fig. 7 | `plotted/fig7_limits.csv` | (a) `raw/3_choice/results_test.json`, (b) `raw/5_measured_data/results_locked.json`, `reach_check.json` |
 | Table III | `plotted/table2_auc.csv` | `raw/2_ranking/results_test.json` |
 | Table IV | `plotted/table3_tuning.csv` | `raw/3_choice/results_test.json` |

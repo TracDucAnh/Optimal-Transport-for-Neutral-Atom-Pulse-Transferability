@@ -7,6 +7,7 @@ const LOSS = new Int16Array(Uint8Array.from(atob(D.loss), c => c.charCodeAt(0)).
 const nice = f => f.replace(/_/g, ' ').replace('displaced lattice', 'displaced lattice');
 const METHODS = {
   D0: ['Optimal transport of environments, D₀', 'The method of the paper. Compares the six-atom surroundings of every atom.', 'D₀'],
+  FGW: ['Fused Gromov–Wasserstein (FGW)', 'Local and global at once: one transport plan pays both the cost between the surroundings of two atoms, as in D₀, and the mismatch of their couplings to all other atoms, as in GW, with equal weights.', 'FGW'],
   GW: ['Gromov–Wasserstein (GW)', 'Transport between whole interaction graphs: a match is good if all pairs of atoms keep their coupling. Not convex, so the best of many starting plans is taken.', 'GW'],
   W1: ['Transport of degrees, W₁', 'Transport between the degrees of the atoms, a degree being the sum of the couplings of an atom. It knows how crowded each atom is, not how its neighbors are placed.', 'W₁'],
   two: ['Two numbers', 'Differences in mean degree and in mean nearest-neighbor distance, scaled and added. No matching of atoms.', 'difference'],
@@ -178,6 +179,10 @@ function gwStored(m, j) {                                     // 8 starting plan
   let seed = 1 + j; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   return Math.min(...Core.gwStarts(m, mS[j], null, 8, rnd).map(X => Core.gwFrom(m.K, mS[j].K, X).value));
 }
+function fgwScore(m, j) {                                     // the same, plus the plan of D0 as a start and the cost between atoms
+  let seed = 1 + j; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, M = Core.atomCosts(m, mS[j]);
+  return Math.min(...Core.gwStarts(m, mS[j], Core.d0Detail(m, mS[j]).plan, 8, rnd).map(X => Core.gwFrom(m.K, mS[j].K, X, M, .5).value));
+}
 async function search(keep = -1) {
   const id = ++S.job, live = () => id === S.job, m = S.m, T = S.turns, k = S.method, status = $('status'), bar = $('bar'), started = performance.now();
   if (keep < 0) { S.otJob++; S.sel = -1; S.ot = S.shown = S.pair = S.viaSel = null; S.sep = 0; S.drive = 'own'; S.found = []; cards(); driveButtons(); $('ot').hidden = true; linkNote(); title(); redraw(); }
@@ -186,6 +191,7 @@ async function search(keep = -1) {
   else {
     for (const [done, j] of lib.entries()) {
       if (k === 'D0') score[j] = Core.d0(envT, envS[j] ??= Core.environments(mS[j], true));
+      else if (k === 'FGW') score[j] = fgwScore(m, j);
       else if (k === 'GW') score[j] = S.edited ? Math.min(...Core.gwStarts(m, mS[j], null, 8, Math.random).map(X => Core.gwFrom(m.K, mS[j].K, X).value)) : gwStored(m, j);
       else if (k === 'W1') score[j] = Core.w1(m, mS[j]).value; else if (k === 'two') score[j] = Core.twoNumbers(m, mS[j], D.spreads);
       else score[j] = S.edited ? -Core.run(S.pos, D.sources[j].u[T - 1], T).score : loss(T, S.target, j);
@@ -204,7 +210,7 @@ async function search(keep = -1) {
   if (keep >= 0) { const at = next.findIndex(f => f.j === old); if (at >= 0) { S.sel = at; dynamics(); } else choose(0, true); } cards(); title(); redraw();
 }
 function cards() {
-  $('cards').innerHTML = [0, 1, 2].map(k => { const f = S.found[k]; if (!f) return `<div class="hole">${k + 1}</div>`; const s = D.sources[f.j], v = S.method === 'fixed' ? `number ${k + 1} of the list` : S.method === 'best' ? '' : `${METHODS[S.method][2]} = ${f.value.toFixed(S.method === 'GW' ? 4 : 2)}`;
+  $('cards').innerHTML = [0, 1, 2].map(k => { const f = S.found[k]; if (!f) return `<div class="hole">${k + 1}</div>`; const s = D.sources[f.j], v = S.method === 'fixed' ? `number ${k + 1} of the list` : S.method === 'best' ? '' : `${METHODS[S.method][2]} = ${f.value.toFixed(/GW/.test(S.method) ? 4 : 2)}`;
     return `<button type="button" class="card" data-k="${k}" aria-pressed="${S.sel === k}"><canvas id="mini${k}"></canvas><div><b>${k + 1}. ${nice(s.f)}</b><span>${s.p.length} atoms</span></div><div><span>${v}</span><span class="${f.best ? 'best' : ''}">${f.score == null ? 'scoring…' : f.loss == null ? `score ${f.score.toFixed(3)}` : `loss ${pct(Math.max(0, f.loss))}`}${f.best ? (S.edited ? ', highest' : ', lowest') : ''}</span></div></button>`; }).join('');
 }
 $('cards').onclick = e => { const b = e.target.closest('.card'); if (b) choose(+b.dataset.k); };
@@ -215,15 +221,16 @@ function choose(k, quick) {
 
 // ---------------------------------------------------------------- transport, solved and shown live
 async function solveOT(animate) {
-  const id = ++S.otJob, live = () => id === S.otJob, f = S.found[S.sel], a = S.m, b = f.m, lens = S.lens = ['GW', 'W1'].includes(S.method) ? S.method : 'D0', t0 = performance.now(); if (animate) S.pair = null;
+  const id = ++S.otJob, live = () => id === S.otJob, f = S.found[S.sel], a = S.m, b = f.m, lens = S.lens = ['GW', 'FGW', 'W1'].includes(S.method) ? S.method : 'D0', t0 = performance.now(); if (animate) S.pair = null;
   const other = lens !== S.method, view3 = { a: S.pos, b: D.sources[f.j].p, from: S.frame ? S.lay : null }, set = r => { S.ot = r; const l = r.placed || Core.lay(view3.a, view3.b, { T: r.plan, from: view3.from }); S.lay = l.t; S.src = l.points; S.upright = l.upright; };
-  $('othead').textContent = { D0: 'Optimal transport of local environments', GW: 'Gromov–Wasserstein transport', W1: 'Optimal transport of degrees' }[lens];
-  $('otnote').textContent = (other ? 'The chosen rule makes no transport plan, so D₀ is shown for comparison. ' : '') + { D0: 'Each entry is the cost of turning the surroundings of one atom into those of another, under the best of 120 matchings. The plan moves all mass at the least total cost.', GW: 'The cost of a pair depends on the plan itself: it is the mismatch of all couplings, given where the other atoms go. The solver starts again and again and keeps the best plan.', W1: 'The cost is the difference of two degrees. In one dimension the best plan matches the atoms in sorted order.' }[lens];
-  if (lens === 'GW') {
-    const starts = Core.gwStarts(a, b, Core.d0Detail(a, b).plan, animate ? 200 : 12, Math.random); let best = null;
-    for (const [k, T] of starts.entries()) { const r = Core.gwFrom(a.K, b.K, T); if (!best || r.value < best.value - 1e-9) { best = r; set(r); S.shown = r.plan; matrices(); redraw(); }
-      if (animate && k % 4 === 3) { $('otstep').textContent = `start ${k + 1} of ${starts.length}: best GW = ${best.value.toFixed(5)}`; await pause(); if (!live()) return; } }
-    $('otstep').textContent = `GW = ${best.value.toFixed(5)}, best of ${starts.length} starts`; return;
+  $('othead').textContent = { D0: 'Optimal transport of local environments', GW: 'Gromov–Wasserstein transport', FGW: 'Fused Gromov–Wasserstein transport', W1: 'Optimal transport of degrees' }[lens];
+  $('otnote').textContent = (other ? 'The chosen rule makes no transport plan, so D₀ is shown for comparison. ' : '') + { D0: 'Each entry is the cost of turning the surroundings of one atom into those of another, under the best of 120 matchings. The plan moves all mass at the least total cost.', GW: 'The cost of a pair depends on the plan itself: it is the mismatch of all couplings, given where the other atoms go. The solver starts again and again and keeps the best plan.', FGW: 'The cost of a pair is half the cost between the two surroundings, as in D₀, and half the mismatch of all couplings, as in GW. The solver starts from the plan of D₀ and from random plans, and keeps the best.', W1: 'The cost is the difference of two degrees. In one dimension the best plan matches the atoms in sorted order.' }[lens];
+  if (lens === 'GW' || lens === 'FGW') {
+    const fused = lens === 'FGW', M = fused ? Core.atomCosts(a, b) : null;
+    const starts = Core.gwStarts(a, b, Core.d0Detail(a, b).plan, animate ? (fused ? 60 : 200) : 12, Math.random); let best = null;
+    for (const [k, T] of starts.entries()) { const r = Core.gwFrom(a.K, b.K, T, M, fused ? .5 : 1); if (!best || r.value < best.value - 1e-9) { best = r; set(r); S.shown = r.plan; matrices(); redraw(); }
+      if (animate && k % 4 === 3) { $('otstep').textContent = `start ${k + 1} of ${starts.length}: best ${lens} = ${best.value.toFixed(5)}`; await pause(); if (!live()) return; } }
+    $('otstep').textContent = `${lens} = ${best.value.toFixed(5)}, best of ${starts.length} starts`; return;
   }
   const r = lens === 'W1' ? Core.w1(a, b, view3) : Core.d0Detail(a, b, view3), ms = performance.now() - t0; set(r);
   const done = () => { S.shown = r.plan; $('otstep').textContent = `${METHODS[lens][2]} = ${r.value.toFixed(4)}, solved exactly in ${ms.toFixed(1)} ms with ${r.steps.length} steps`; if (!S.pair) { let top = [0, 0], c = -1; if (lens === 'D0') r.plan.forEach((row, i) => row.forEach((x, j) => { if (x > 1e-9 && x * 10 - r.cost[i][j] * .001 > c) { c = x * 10 - r.cost[i][j] * .001; top = [i, j]; } })); local(top, false); } else local(S.pair); matrices(); redraw(); };
@@ -237,8 +244,8 @@ const cell = (v, x, key, text, extra = '') => `<i ${extra} style="background:col
 function table(id, rows, cols, f, rk = 'r', ck = 'c') { const e = $(id); e.style.gridTemplateColumns = `repeat(${cols + 1},auto)`; let h = '<i></i>'; for (let j = 0; j < cols; j++) h += `<i class="h ${ck}">${j + 1}</i>`; for (let i = 0; i < rows; i++) { h += `<i class="h ${rk}">${i + 1}</i>`; for (let j = 0; j < cols; j++) h += f(i, j); } e.innerHTML = h; }
 function linkNote() {
   const e = $('linknote'), r = S.ot; if (!r || S.sel < 0) { e.textContent = ''; return; }
-  const like = { D0: 'the surroundings match as well as possible', GW: 'the couplings of all pairs match as well as the solver could find', W1: 'the degrees match as well as possible' }[S.lens], n = S.m.n; let i = S.pair ? S.pair[0] : 0; const to = [...r.plan[i]].map((f, j) => [f, j]).filter(x => x[0] > 1e-9).sort((a, b) => b[0] - a[0]);
-  e.innerHTML = `<b>Orange lines: who is matched with whom.</b> Each line joins a target atom (green) to a stored atom (blue), chosen so that, over all atoms, ${like}. They are the transport plan, not forces between atoms. Every target atom has the same weight, 100% / ${n} = ${(100 / n).toFixed(1)}%, and may split it over several stored atoms; thicker lines carry more. Here target atom ${i + 1} sends ${to.map(([f, j]) => `${(100 * f).toFixed(1)}% to stored atom ${j + 1}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The stored array is turned, mirrored and shifted to make as many links stand upright as the search can find, which changes no distance${S.lens === 'GW' ? '' : '; of several equally good plans, the straightest one found is shown'}. Upright here (within 1 µm): ${(100 * S.upright).toFixed(0)}% of the mass. Point at an atom to see its shares.`;
+  const like = { D0: 'the surroundings match as well as possible', GW: 'the couplings of all pairs match as well as the solver could find', FGW: 'surroundings and couplings together match as well as the solver could find', W1: 'the degrees match as well as possible' }[S.lens], n = S.m.n; let i = S.pair ? S.pair[0] : 0; const to = [...r.plan[i]].map((f, j) => [f, j]).filter(x => x[0] > 1e-9).sort((a, b) => b[0] - a[0]);
+  e.innerHTML = `<b>Orange lines: who is matched with whom.</b> Each line joins a target atom (green) to a stored atom (blue), chosen so that, over all atoms, ${like}. They are the transport plan, not forces between atoms. Every target atom has the same weight, 100% / ${n} = ${(100 / n).toFixed(1)}%, and may split it over several stored atoms; thicker lines carry more. Here target atom ${i + 1} sends ${to.map(([f, j]) => `${(100 * f).toFixed(1)}% to stored atom ${j + 1}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. The stored array is turned, mirrored and shifted to make as many links stand upright as the search can find, which changes no distance${/GW/.test(S.lens) ? '' : '; of several equally good plans, the straightest one found is shown'}. Upright here (within 1 µm): ${(100 * S.upright).toFixed(0)}% of the mass. Point at an atom to see its shares.`;
 }
 function matrices() {
   linkNote();
@@ -250,7 +257,7 @@ function choosePair(i, j) { if (!S.ot || S.sel < 0) return; if (i == null) S.pai
 function local(p, mark = true) {
   const e = $('local'); if (!p) { e.innerHTML = '<p class="note">Click an atom, a link, or a matrix entry to see the two local structures that are matched.</p>'; return; }
   const [i, j] = p, r = S.ot, b = S.found[S.sel].m; if (mark) S.pair = p;
-  if (S.lens !== 'D0') { e.innerHTML = `<p>Target atom ${i + 1} has degree ${S.m.degree[i].toFixed(2)}, stored atom ${j + 1} has degree ${b.degree[j].toFixed(2)}.</p><p class="note">${S.lens === 'W1' ? 'This method sees nothing else of the surroundings.' : 'GW compares each atom through its couplings to all others, so it has no local block to show.'} Choose D₀ to see matched environments.</p>`; return; }
+  if (S.lens !== 'D0') { e.innerHTML = `<p>Target atom ${i + 1} has degree ${S.m.degree[i].toFixed(2)}, stored atom ${j + 1} has degree ${b.degree[j].toFixed(2)}.</p><p class="note">${S.lens === 'W1' ? 'This method sees nothing else of the surroundings.' : S.lens === 'FGW' ? 'FGW pays the cost between these surroundings and, on top, the mismatch of the couplings to all other atoms.' : 'GW compares each atom through its couplings to all others, so it has no local block to show.'} Choose D₀ to see matched environments.</p>`; return; }
   const q = r.pair[i][j], K = (m, at, k, l) => m.K[at[k]][at[l]], A = [...Array(6).keys()], heads = (at, c) => at.map(x => `<i class="h ${c}">${x + 1}</i>`).join('');
   const block = (m, at, key, c) => `<div class="mat" style="grid-template-columns:repeat(7,auto)"><i></i>${heads(at, c)}${A.map(k => `<i class="h ${c}">${at[k] + 1}</i>` + A.map(l => { const v = K(m, at, k, l); return cell(0, .85 * v, key, v < .05 ? '' : v > .995 ? '1' : v.toFixed(2).slice(1)); }).join('')).join('')}</div>`;
   const w = (k, l) => Math.max(K(S.m, q.a, 0, k), K(S.m, q.a, 0, l), K(b, q.b, 0, k), K(b, q.b, 0, l)); let sum = 0;
@@ -310,7 +317,7 @@ $('effort').innerHTML = NAMES.map((d, i) => `<p style="margin:12px 0 2px">Ω<sub
 const R = { k: '3', s: 'test' }; function bars() {
   const rows = F.main.filter(r => r.set === R.s && r['pulses tried'] === R.k), v = r => +r['mean loss (%)'], top = Math.max(...F.main.filter(r => r['pulses tried'] === R.k).map(v));
   $('bars').innerHTML = NAMES.map((d, i) => `<div><h3>Ω<sub>max</sub>T = ${PI[i]}</h3>${rows.filter(r => r.duration === d).map(r => `<div class="row${/D_0/.test(r.method) ? ' d' : ''}"><span>${/D_0/.test(r.method) ? '<i>D</i><sub>0</sub> (ours)' : r.method.replace('W_1', 'W₁')}</span><span><em style="width:${74 * v(r) / top}%"></em>${v(r).toFixed(1)}%</span></div>`).join('')}</div>`).join('');
-  const d = F.diffs.filter(r => r.set === R.s && r['pulses tried'] === R.k), num = x => minus((+x).toFixed(1));
+  const d = F.diffs.filter(r => r.set === R.s && r['pulses tried'] === R.k), num = x => minus((+x).toFixed(1).replace(/^-0\.0$/, '0.0'));
   $('diffs').innerHTML = `<thead><tr><th>${R.k === '1' ? 'One pulse' : 'Best of three'}, loss minus loss of <i>D</i><sub>0</sub></th>${PI.map(p => `<th>${p}</th>`).join('')}</tr></thead><tbody>${[...new Set(d.map(r => r.method))].map(m => `<tr><td>${m.replace('W_1', 'W₁')}</td>${NAMES.map(t => { const r = d.find(r => r.method === m && r.duration === t); return `<td>${num(r['difference to D0 (points)'])} <span>[${num(r['95% low'])}, ${num(r['95% high'])}]</span></td>`; }).join('')}</tr>`).join('')}</tbody>`; }
 seg('rk', [['1', 'One pulse'], ['3', 'Best of three']], () => R.k, k => { R.k = k; bars(); }); seg('rs', [['test', '100 test targets'], ['further', '200 further targets']], () => R.s, k => { R.s = k; bars(); }); bars();
 function reach() {

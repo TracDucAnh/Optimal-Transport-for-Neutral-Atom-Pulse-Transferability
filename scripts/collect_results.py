@@ -26,6 +26,7 @@ RAW = {"1_simulation": ["arrays.jsonl", "stage3/solver_check.json"],
                      "stage4/frozen.json", "stage4/test_opened.json", "stage4/frozen_before_test.sha256"],
        "3_choice": ["stage5/results_calibration.json", "stage5/results_test.json", "stage5/test.log", "stage5/frozen5.json",
                     "stage5/large_calibration.json", "stage5/large.log", "stage5/locality_cost.json"],
+       "3_choice_fgw": ["fgw/results.json"],
        "4_further_targets": ["fresh/results.json", "fresh/checks.json", "fresh/judge.log", "fresh/frozen.json", "fresh/frozen_before_outcomes.sha256"],
        "5_measured_data": ["stage6/results_choosing.json", "stage6/results_locked.json", "stage6/locked.log", "stage6/reach_check.json", "stage6/model_check.json", "stage6/frozen_before_locked.sha256"],
        "6_growing_library": ["stream/explore.json", "stream/explore.log"]}

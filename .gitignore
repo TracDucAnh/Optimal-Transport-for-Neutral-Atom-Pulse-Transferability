@@ -30,3 +30,6 @@ release/
 scripts/make_release.py
 CLAUDE.md
 .claude/
+
+# archives may hold the paper
+*.zip

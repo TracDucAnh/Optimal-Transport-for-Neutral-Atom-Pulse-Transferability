@@ -142,8 +142,20 @@ const Core = (() => {
   }
   const twoNumbers = (ma, mb, s) => Math.abs(ma.meanDegree - mb.meanDegree) / s.mean_degree + Math.abs(ma.meanNN - mb.meanNN) / s.nn_distance;
 
-  /* Gromov-Wasserstein, square loss, by conditional gradient with exact line search from one starting plan. */
-  function gwFrom(A, B, T) {
+  /* Cost between atoms: the cost between their environments, transported if an atom has several because of ties. */
+  function atomCosts(ma, mb) {
+    const group = m => { const out = m.K.map(() => []); for (const x of environments(m)) out[x.atom].push(x); return out; };
+    const a = group(ma), b = group(mb);
+    return a.map(x => b.map(y => {
+      const C = x.map(e => y.map(f => envCost(e, f).c)); if (x.length === 1 && y.length === 1) return C[0][0];
+      const share = l => { const s = l.reduce((t, e) => t + e.mass, 0); return l.map(e => e.mass / s); };
+      return emd(share(x), share(y), C).value;
+    }));
+  }
+
+  /* Gromov-Wasserstein, square loss, by conditional gradient with exact line search from one starting plan.
+   * With a cost M between atoms: fused GW, (1 - alpha) <M, T> + alpha GW(T). */
+  function gwFrom(A, B, T, M = null, alpha = 1) {
     const n = A.length, m = B.length, p = 1 / n, q = 1 / m;
     const f1 = A.map(r => r.reduce((s, x) => s + x * x, 0) * p), f2 = B.map(r => r.reduce((s, x) => s + x * x, 0) * q);
     const mul = T => {                                   // A T B
@@ -155,16 +167,17 @@ const Core = (() => {
     const base = zeros(n, m); for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) base[i][j] = f1[i] + f2[j];
     const local = X => base.map((r, i) => r.map((x, j) => x - 2 * X[i][j]));
     const dot = (P, Q) => { let s = 0; for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) s += P[i][j] * Q[i][j]; return s; };
-    let X = mul(T), cost = local(X), value = dot(cost, T); const trace = [value], P = Array(n).fill(p), Q = Array(m).fill(q);
+    const total = (cost, T) => M ? (1 - alpha) * dot(M, T) + alpha * dot(cost, T) : dot(cost, T);
+    let X = mul(T), cost = local(X), value = total(cost, T); const trace = [value], P = Array(n).fill(p), Q = Array(m).fill(q);
     for (let it = 0; it < 200; it++) {
-      const S = emd(P, Q, cost.map(r => r.map(x => 2 * x))).plan, D = S.map((r, i) => r.map((x, j) => x - T[i][j])), XD = mul(D);
-      const a = -2 * dot(XD, D), b = dot(base, D) - 4 * dot(X, D);
+      const S = emd(P, Q, cost.map((r, i) => r.map((x, j) => M ? (1 - alpha) * M[i][j] + 2 * alpha * x : 2 * x))).plan, D = S.map((r, i) => r.map((x, j) => x - T[i][j])), XD = mul(D);
+      const a = -2 * alpha * dot(XD, D), b = alpha * (dot(base, D) - 4 * dot(X, D)) + (M ? (1 - alpha) * dot(M, D) : 0);
       let t = a > 0 ? Math.min(1, Math.max(0, -b / (2 * a))) : (a + b < 0 ? 1 : 0);
       if (!(t > 0)) break;
       T = T.map((r, i) => r.map((x, j) => x + t * D[i][j])); X = mul(T); cost = local(X);
-      const v = dot(cost, T); trace.push(v); if (value - v < 1e-10) { value = Math.min(v, value); break; } value = v;
+      const v = total(cost, T); trace.push(v); if (value - v < 1e-10) { value = Math.min(v, value); break; } value = v;
     }
-    return { value, plan: T, cost, trace };
+    return { value, plan: T, cost: M ? cost.map((r, i) => r.map((x, j) => (1 - alpha) * M[i][j] + alpha * x)) : cost, trace };
   }
   function gwStarts(ma, mb, envPlan, count, random) {
     const P = Array(ma.n).fill(1 / ma.n), Q = Array(mb.n).fill(1 / mb.n), out = [];
@@ -254,6 +267,6 @@ const Core = (() => {
     const D = off(best.t); let up = 0; best.plan.forEach((row, i) => row.forEach((x, j) => { if (D[i][j] < (1 / RB_UM) ** 2) up += x; }));
     return { ...best, points: B.map(p => move(best.t, p)), upright: up };                       // upright: mass moved by less than 1 um sideways
   }
-  return { RB_UM, M, lay, PAIRS, matrices, environments, envCost, d0, d0Detail, w1, twoNumbers, gwFrom, gwStarts, emd, omega, delta, simulate, run, V };
+  return { RB_UM, M, lay, PAIRS, matrices, environments, envCost, d0, d0Detail, atomCosts, w1, twoNumbers, gwFrom, gwStarts, emd, omega, delta, simulate, run, V };
 })();
 if (typeof module !== 'undefined') module.exports = Core;

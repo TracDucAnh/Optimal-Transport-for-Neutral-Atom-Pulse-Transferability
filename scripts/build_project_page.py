@@ -47,7 +47,8 @@ def demo_data(check=False):
            "spreads": json.loads((DATA / "stage4" / "frozen.json").read_text())["spreads"]}
     if check:
         out["test"] = {**{k: [ids.index(str(i)) for i in z[f"test/{k}"]] for k in ("targets", "sources")},
-                       "d0": np.round(z["test/D0"], 5).tolist(), "gw": np.round(z["test/GW"], 6).tolist()}
+                       "d0": np.round(z["test/D0"], 5).tolist(), "gw": np.round(z["test/GW"], 6).tolist(),
+                       "fgw": np.round(z["test/FGW_0.5"], 6).tolist()}
     return out
 
 

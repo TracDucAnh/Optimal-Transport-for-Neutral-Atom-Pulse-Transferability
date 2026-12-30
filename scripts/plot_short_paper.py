@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.font_manager  # noqa: E402
 import matplotlib.pyplot as plt
+from matplotlib.transforms import blended_transform_factory
 import numpy as np
 import ot
 
@@ -38,8 +39,8 @@ plt.rcParams.update({"font.family": FONT, "mathtext.fontset": "custom", "mathtex
                      "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.2, "lines.markersize": 4,
                      "legend.frameon": False, "legend.handlelength": 1.7, "legend.columnspacing": 1.1, "legend.handletextpad": .4})
 INK, BLUE, ORANGE, GREEN, PLUM = "#333333", "#2F6DB5", "#C8691C", "#2E8B57", "#7A4E9E"
-NAME = {"D0": "Environments $D_0$", "w1_degree": "$W_1$ of degrees", "two_numbers": "Two numbers", "GW": "GW", "fixed": "Fixed list"}
-LOOK = {"D0": (ORANGE, "o"), "w1_degree": (BLUE, "s"), "two_numbers": (GREEN, "^"), "fixed": (PLUM, "D")}
+NAME = {"D0": "Environments $D_0$", "w1_degree": "$W_1$ of degrees", "two_numbers": "Two numbers", "GW": "GW", "FGW_0.5": "FGW", "fixed": "Fixed list"}
+LOOK = {"D0": (ORANGE, "o"), "w1_degree": (BLUE, "s"), "two_numbers": (GREEN, "^"), "fixed": (PLUM, "D"), "FGW_0.5": ("#8C564B", "x")}
 PI = {1: r"$\pi$", 2: r"$2\pi$", 3: r"$3\pi$"}
 OMEGA = r"$\Omega_{\mathrm{max}}T=$"
 
@@ -51,6 +52,7 @@ def raw(name):
 TEST, NEW, LARGE = (raw(p) for p in ("3_choice/results_test.json", "4_further_targets/results.json", "3_choice/large_calibration.json"))
 RANK, REAL = raw("2_ranking/results_test.json"), raw("5_measured_data/results_locked.json")
 REACH = raw("5_measured_data/reach_check.json")
+FGW = raw("3_choice_fgw/results.json")                              # fused GW, added after the test
 
 
 def values(name, head, rows):
@@ -67,6 +69,9 @@ def save(fig, name):
 
 def summary(which, t, k, s):
     """(mean loss, share served, [difference to D0, low, high]) of the best of the first k pulses."""
+    if s == "FGW_0.5":
+        x = FGW[which][f"{t}pi"][f"best of {k}"][s]
+        return x["mean_loss"], x["served"], x["extra_loss_vs_D0"]
     if which == "test":
         x = TEST[f"{t}pi"]["short list"][f"{k}, 0.05"][s]
         return x["mean_loss"], x["served"], x["extra_loss_vs_D0"]
@@ -83,14 +88,14 @@ def turn(pos):
     return p - (p.max(0) + p.min(0)) / 2
 
 
-def task(target="kagome-083", ranks=(1, 25, 50, 100), t=2):
+def task(target="honeycomb-099", ranks=(1, 50, 100), t=2):
     """One test target and the sources at fixed ranks by D0. The target is an example chosen for a clear picture."""
     with open(RES / "per_target" / "pairs_test.csv") as f:
         rows = sorted((r for r in csv.DictReader(f) if r["target"] == target), key=lambda r: float(r["D0"]))
     pos = {r["id"]: np.array(r["positions"]) for r in load(RES / "raw" / "1_simulation" / "arrays.jsonl")}
     with open(RES / "per_target" / "pulses.csv") as f:
         pulses = {r["array"]: np.array([float(v) for k, v in r.items() if k.startswith(("Omega_", "Delta_"))]) for r in csv.DictReader(f) if r["duration"] == f"{t}pi"}
-    top, head, row = .5, .17, .365                                  # inches: target band, column names, one row
+    top, head, row = .56, .17, .44                                   # inches: target band, column names, one row
     W, H = WIDE, top + head + row * len(ranks) + .02
     fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1])
@@ -111,8 +116,8 @@ def task(target="kagome-083", ranks=(1, 25, 50, 100), t=2):
 
     say = lambda x, y, s, **k: ax.text(x, y, s, **({"va": "center", "ha": "center"} | k))  # noqa: E731
     ax.add_patch(plt.Rectangle((0, H - top), W, top, color="#EAF4EE", lw=0, zorder=0))
-    array(target, .55, H - top / 2, .92, top - .12, GREEN, 26)
-    say(1.17, H - top / 2, f"New array $B$: {family(target)}, {len(pos[target])} atoms, no pulse.\nWhich of the {len(rows)} stored pulses to use?", ha="left", linespacing=1.3)
+    array(target, .53, H - top / 2, .9, top - .1, GREEN, 23)
+    say(1.11, H - top / 2, f"New array $B$: {family(target)}, {len(pos[target])} atoms, no pulse.\nWhich of the {len(rows)} stored pulses to use?", ha="left", linespacing=1.3)
     y = H - top - head / 2
     columns = (.17, .87, 1.9, 2.62, 3.18)
     for x, s in zip(columns, ("Rank", "Stored array $A$", "Its pulse", "$D_0(A,B)$", "Loss on $B$")):
@@ -125,9 +130,9 @@ def task(target="kagome-083", ranks=(1, 25, 50, 100), t=2):
         mid = H - top - head - row * (i + .5)
         if i:
             ax.plot([0, W], [mid + row / 2] * 2, color="#DDDDDD", lw=.5)
-        array(r["source"], columns[1], mid + .048, .8, row - .135, BLUE, 8)
-        say(columns[1], mid - row / 2 + .048, family(r["source"]), fontsize=6, color="#555555")
-        x0, w, y0, h = columns[2] - .34, .68, mid - .15, .3
+        array(r["source"], columns[1], mid + .045, .84, row - .16, BLUE, 13)
+        say(columns[1], mid - row / 2 + .048, family(r["source"]), fontsize=6.5, color="#555555")
+        x0, w, y0, h = columns[2] - .34, .68, mid - .17, .34
         x = x0 + w * np.linspace(0, 1, 6)
         ax.fill_between(x, y0, y0 + h * np.r_[0, pulse[:4], 0], color=BLUE, alpha=.2, lw=0)
         ax.plot(x, y0 + h * np.r_[0, pulse[:4], 0], color=BLUE, lw=1)
@@ -363,54 +368,58 @@ def transport(source="honeycomb-046", target="honeycomb-119"):
 
 
 def differences():
-    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.74), sharex=True, sharey=True)
-    out, ticks = [], []
+    fig, axes = plt.subplots(1, 3, figsize=(WIDE, 1.72), sharex=True, sharey=True)
+    out, ticks, groups = [], [], []
     y = 0
     for k, head in ((1, "One pulse"), (3, "Best of three")):
-        ticks.append((y, head, True))
-        for s in ("w1_degree", "two_numbers", "GW", "fixed"):
+        groups.append((head, y - 3))                                  # middle of the five rows below
+        for s in ("w1_degree", "two_numbers", "GW", "FGW_0.5", "fixed"):
             y -= 1
             name = "Generic pulse" if (k, s) == (1, "fixed") else NAME[s]
-            ticks.append((y, name, False))
+            ticks.append((y, name))
             for t, ax in zip((1, 2, 3), axes):
                 for which, off, colour, fill in (("test", .17, BLUE, "white"), ("further", -.17, ORANGE, ORANGE)):
                     d, lo, hi = (100 * v for v in summary(which, t, k, s)[2])
                     ax.plot([lo, hi], [y + off] * 2, color=colour, lw=1, zorder=1)
                     ax.plot(d, y + off, "o", ms=3.3, color=colour, mfc=fill, mew=.8, zorder=2, label=which)
                     out.append([which, f"{t}pi", k, name.replace("$", ""), d, lo, hi])
-        y -= 1.25
+        y -= .5
     for t, ax in zip((1, 2, 3), axes):
         ax.axvline(0, color="#8A8A8A", lw=.6, zorder=0)
         ax.set_title(OMEGA + PI[t])
         ax.spines["left"].set_visible(False)
         ax.tick_params(axis="y", length=0)
-        ax.set(xlim=(-2.4, 5.2), xticks=(-2, 0, 2, 4), ylim=(y + .6, .5))
+        ax.set(xlim=(-2.4, 5.2), xticks=(-2, 0, 2, 4), ylim=(y - .1, -.35))
     axes[0].set_yticks([v[0] for v in ticks], [v[1] for v in ticks], ha="left")
     axes[0].tick_params(axis="y", pad=57)
-    for lab, (_, _, h) in zip(axes[0].get_yticklabels(), ticks):
-        lab.set_style("italic" if h else "normal")
+    for head, mid in groups:
+        axes[0].text(.012, mid, head, transform=blended_transform_factory(fig.transFigure, axes[0].transData), rotation=90,
+                     ha="left", va="center", style="italic", clip_on=False)
     h, n = axes[0].get_legend_handles_labels()
     fig.legend(h[:2], ["test", "further"], loc="lower left", bbox_to_anchor=(-.01, -.01), handlelength=.7, labelspacing=.15, borderpad=.1)
     fig.text(.625, .015, "Mean loss minus that of $D_0$ (percentage points)", ha="center", va="bottom")
-    fig.subplots_adjust(left=.265, right=.995, top=.9, bottom=.185, wspace=.1)
+    fig.subplots_adjust(left=.285, right=.995, top=.9, bottom=.185, wspace=.1)
     save(fig, "differences")
     values("fig5_differences", ["set", "duration", "pulses tried", "method", "difference to D0 (points)", "95% low", "95% high"], out)
 
 
-def pair(height=1.48, **space):
+def pair(height=1.25, **space):
     fig, axes = plt.subplots(1, 2, figsize=(WIDE, height))
     fig.subplots_adjust(**(dict(left=.095, right=.99, top=.89, wspace=.3) | space))
     return fig, axes
 
 
 def tries():
-    fig, (a, b) = pair(bottom=.445)
+    fig, (a, b) = pair(bottom=.52, top=.87)
     ks, sizes, out = (1, 2, 3, 5, 10), (16, 32, 64), []
     handles = {}
     for s in ("D0", "w1_degree", "two_numbers", "fixed"):
         y = [100 * NEW["2pi"][f"best of {k}"][s]["mean_loss"] for k in ks]
         handles[NAME[s] if s != "D0" else "$D_0$"], = a.plot(ks, y, "-" + LOOK[s][1], color=LOOK[s][0])
         out += [["a", s, k, v] for k, v in zip(ks, y)]
+    y = [100 * FGW["further"]["2pi"][f"best of {k}"]["FGW_0.5"]["mean_loss"] for k in ks]
+    handles[NAME["FGW_0.5"]], = a.plot(ks, y, ":" + LOOK["FGW_0.5"][1], color=LOOK["FGW_0.5"][0], ms=5, zorder=3)
+    out += [["a", "FGW_0.5", k, v] for k, v in zip(ks, y)]
     for s in ("D0", "two_numbers", "fixed", "fixed, same size"):                 # W1 was not run on large arrays
         y = [100 * LARGE[f"2pi_{n}"]["short list"]["3, 0.05"][s]["mean_loss"] for n in sizes]
         if s in LOOK:
@@ -418,6 +427,9 @@ def tries():
         else:
             handles["List from same size"], = b.plot(range(3), y, "--o", color=INK, mfc="white")
         out += [["b", s, n, v] for n, v in zip(sizes, y)]
+    y = [100 * FGW["large"][f"2pi_{n}"]["3, 0.05"]["FGW_0.5"]["mean_loss"] for n in sizes]
+    b.plot(range(3), y, ":" + LOOK["FGW_0.5"][1], color=LOOK["FGW_0.5"][0], ms=5, zorder=3)
+    out += [["b", "FGW_0.5", n, v] for n, v in zip(sizes, y)]
     a.set(xticks=ks, yticks=(0, 2, 4), ylim=(0, 4.5), xlabel="pulses tried", ylabel="mean loss (%)", title="(a) Number of pulses tried")
     b.set(xticks=range(3), xticklabels=sizes, yticks=(0, 4, 8), ylim=(0, 8), xlim=(-.15, 2.15), xlabel="atoms in the target", title="(b) Larger arrays")
     fig.legend(handles.values(), handles.keys(), ncol=3, loc="lower center", bbox_to_anchor=(.5, -.015), labelspacing=.25, borderpad=.1, columnspacing=.8, handlelength=1.5)
@@ -426,7 +438,7 @@ def tries():
 
 
 def limits():
-    fig, (a, b) = pair(1.48, bottom=.39, wspace=.33)
+    fig, (a, b) = pair(1.3, bottom=.43, wspace=.33, top=.875)
     allowed, out = ("all sources", "no relative, no D0 < 0.3", "other families", "other classes"), []
     for t, colour, mark in ((1, BLUE, "o"), (2, ORANGE, "s"), (3, GREEN, "^")):
         one = TEST[f"{t}pi"]["one pulse"]
@@ -482,7 +494,7 @@ def tables():
                 groups, lambda c: float(c.split("\\")[0]), min)
     values("table1_main", ["set", "duration", "pulses tried", "method", "mean loss (%)", "targets served (%)"], out)
 
-    cells = {s: [(w, t, RANK[f"{t}pi_0.05"]["auc"][w][s]) for w in ("all", "look-alike") for t in (1, 2, 3)] for s in list(NAME)[:4]}
+    cells = {s: [(w, t, RANK[f"{t}pi_0.05"]["auc"][w][s]) for w in ("all", "look-alike") for t in (1, 2, 3)] for s in list(NAME)[:5]}
     write_table("auc", "@{}lcccccc@{}", [r" & \multicolumn{3}{c}{All pairs} & \multicolumn{3}{c@{}}{Look-alike pairs}\\", "Distance" + three * 2 + r"\\"],
                 [(None, [[NAME[s]] + [f"{v[0]:.2f}" for *_, v in c] for s, c in cells.items()])], float, max)
     values("table2_auc", ["pairs", "duration", "distance", "AUC", "95% low", "95% high"], [[w, f"{t}pi", s, *v] for s, c in cells.items() for w, t, v in c])
